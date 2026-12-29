@@ -4,15 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nossa casinha</title>
-<meta name="claude:search" content="Joguinho para duas pessoas cuidarem juntas de uma casa, com 2 andares, furãozinho, TV com YouTube, cartinha de bom dia, conquistas, presentes surpresa, passeios, minigames em dupla, save/load e reset protegido.">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
 <style>
 :root{--bg:#eef0fb;--fg:#2b2547;--card:#fff;--acc:#d9467a;--soft:#dcdff5;--ok:#3f9d78;--shop:#ee4d2d;--gold:#e6a100;--mkt:#2b7a78;--yt:#e62117;--trip:#5b6abf;--danger:#c92a2a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1930;--fg:#f0edff;--card:#2a2645;--acc:#ff7aa8;--soft:#423c68;--ok:#6fd0a8;--gold:#ffd166;--mkt:#4ea8a4;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1c1930;--fg:#f0edff;--card:#2a2645;--acc:#ff7aa8;--soft:#423c68;--ok:#6fd0a8;--gold:#ffd166;--mkt:#4ea8a4;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:Fredoka,system-ui,sans-serif;margin:0}
-main{max-width:540px;margin:0 auto;padding-block:12px 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
+main{max-width:540px;margin:0 auto;padding:12px 16px 140px;display:flex;flex-direction:column;gap:10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-size:22px;margin:0;font-weight:600}
 .wallet{background:var(--card);padding:6px 12px;border-radius:99px;font-weight:600;font-size:14px;color:var(--gold)}
@@ -22,22 +19,20 @@ canvas{width:100%;min-height:320px;border-radius:14px;touch-action:manipulation;
 .bar b{display:block;height:100%;background:var(--ok)}
 .bar.love{grid-column:1/-1}.bar.love b{background:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-button{font:600 14px Fredoka,system-ui,sans-serif;border:0;border-radius:10px;padding:10px 14px;background:var(--card);color:var(--fg);cursor:pointer}
-button.on{background:var(--acc);color:var(--bg)}
+button{font:600 14px Fredoka,system-ui,sans-serif;border:0;border-radius:10px;padding:10px 14px;background:var(--card);color:var(--fg);cursor:pointer;touch-action:manipulation}
+button.on{background:var(--acc);color:#fff}
 button.shop{background:var(--shop);color:#fff}
 button.mkt{background:var(--mkt);color:#fff}
 button.yt{background:var(--yt);color:#fff}
 button.trip{background:var(--trip);color:#fff}
 button.danger{background:var(--danger);color:#fff}
-button:disabled{opacity:.45}
-button:focus-visible{outline:3px solid var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
 #msg{min-height:20px;font-size:14px}
-.pad{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:8px 10px;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.16)}
+.pad{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:8px;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:8px 10px;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.16)}
 #joy{width:104px;height:104px;border-radius:50%;background:var(--soft);position:relative;touch-action:none;flex:none}
 #knob{width:46px;height:46px;border-radius:50%;background:var(--acc);position:absolute;left:29px;top:29px;pointer-events:none}
 #acts{justify-content:flex-end;flex:1;min-width:0}#acts button{padding:12px 14px;font-size:14px}
 input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px solid var(--soft);background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
-*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
 #log{background:var(--card);border-radius:12px;padding:8px 10px;height:84px;overflow-y:auto;font-size:14px;overflow-wrap:anywhere}
 #log:empty::before{content:"Nenhuma mensagem ainda";opacity:.6}
 #chat{display:flex;gap:8px}#chat input{flex:1;min-width:0;font-size:16px}
@@ -65,7 +60,7 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
 .yt-wrap iframe{width:100%;height:100%;border:0}
 .banner{background:linear-gradient(135deg,#ffd6e5,#fff0f6);color:#4a1d35;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
 .hold-bar{width:100%;height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
-.hold-bar i{display:block;height:100%;width:0;background:var(--danger);transition:width .05s linear}
+.hold-bar i{display:block;height:100%;width:0;background:var(--danger)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -83,8 +78,16 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
   <span>🎁 Chegou um presente surpresa!</span>
   <button id="openGiftBannerBtn" class="shop" style="padding:6px 10px;font-size:12px">Abrir</button>
 </div>
-<div class="pick" id="setup" hidden><strong>Ligar os dois celulares</strong><input id="url" placeholder="Cole o endereço do banco (https://...)" autocomplete="off"><div class="row"><button id="go">Criar nossa casa</button><button id="solo">Testar sozinho</button></div></div>
-<div class="pick" id="pick"><strong>Quem é você?</strong><div class="row"><button data-p="p1">Luka (rosa)</button><button data-p="p2">Nico (azul)</button></div><span>Cada um escolhe um diferente.</span></div>
+<div class="pick" id="setup" hidden>
+  <strong>Ligar os dois celulares</strong>
+  <input id="url" placeholder="Cole o endereço do banco (https://...)" autocomplete="off">
+  <div class="row"><button id="go">Criar nossa casa</button><button id="solo">Testar sozinho</button></div>
+</div>
+<div class="pick" id="pick">
+  <strong>Quem é você?</strong>
+  <div class="row"><button data-p="p1">Luka (rosa)</button><button data-p="p2">Nico (azul)</button></div>
+  <span>Cada um escolhe um diferente.</span>
+</div>
 <div class="bars" id="bars"></div>
 <canvas id="c" width="520" height="560" aria-label="A casinha"></canvas>
 <div id="msg" role="status">Ande com o joystick e chegue perto das coisas.</div>
@@ -113,7 +116,7 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
 <div id="xp" style="font-size:13px;opacity:.85"></div>
 </main>
 
-<!-- Modal Shoppizinha -->
+<!-- Modais -->
 <div class="modal" id="phoneModal" hidden>
   <div class="phone">
     <div class="phone-head"><strong>📱 Shoppizinha</strong><button id="closePhone" style="padding:6px 10px">✕</button></div>
@@ -129,7 +132,6 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
   </div>
 </div>
 
-<!-- Modal Mercado -->
 <div class="modal" id="marketModal" hidden>
   <div class="phone">
     <div class="phone-head"><strong>🛒 Mercado do Casal</strong><button id="closeMarket" style="padding:6px 10px">✕</button></div>
@@ -139,7 +141,6 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
   </div>
 </div>
 
-<!-- Modal Trabalho -->
 <div class="modal" id="workModal" hidden>
   <div class="phone">
     <div class="phone-head"><strong>💼 Central de Trabalho</strong><button id="closeWork" style="padding:6px 10px">✕</button></div>
@@ -147,7 +148,6 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
   </div>
 </div>
 
-<!-- Modal Passeios -->
 <div class="modal" id="tripsModal" hidden>
   <div class="phone">
     <div class="phone-head"><strong>🗺️ Passeios</strong><button id="closeTrips" style="padding:6px 10px">✕</button></div>
@@ -155,7 +155,6 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
   </div>
 </div>
 
-<!-- Modal Jogar Juntos -->
 <div class="modal" id="duoModal" hidden>
   <div class="phone">
     <div class="phone-head"><strong>🎲 Jogar Juntos</strong><button id="closeDuo" style="padding:6px 10px">✕</button></div>
@@ -163,7 +162,6 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
   </div>
 </div>
 
-<!-- Modal TV / YouTube -->
 <div class="modal" id="tvModal" hidden>
   <div class="phone">
     <div class="phone-head"><strong>📺 TV da Sala (YouTube)</strong><button id="closeTV" style="padding:6px 10px">✕</button></div>
@@ -177,7 +175,6 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
   </div>
 </div>
 
-<!-- Modal Conquistas e Marcos de XP -->
 <div class="modal" id="achModal" hidden>
   <div class="phone">
     <div class="phone-head"><strong>🏆 Selos & Marcos de XP</strong><button id="closeAch" style="padding:6px 10px">✕</button></div>
@@ -185,7 +182,6 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
   </div>
 </div>
 
-<!-- Modal Cartinha -->
 <div class="modal" id="letterModal" hidden>
   <div class="phone">
     <div class="phone-head"><strong>💌 Cartinha de Bom Dia</strong><button id="closeLetter" style="padding:6px 10px">✕</button></div>
@@ -197,7 +193,6 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
   </div>
 </div>
 
-<!-- Modal Save / Load & Reset Protegido -->
 <div class="modal" id="saveModal" hidden>
   <div class="phone">
     <div class="phone-head"><strong>💾 Save, Load & Reset</strong><button id="closeSave" style="padding:6px 10px">✕</button></div>
@@ -210,7 +205,7 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
     <button id="saveImport" class="mkt">Carregar Save</button>
     <hr style="border:0;border-top:1px solid var(--soft);width:100%">
     <strong style="color:var(--danger)">🗑️ Reiniciar progresso (protegido)</strong>
-    <small style="opacity:.8">Passo 1: digite <b>REINICIAR</b> abaixo. Passo 2: segure o botão vermelho por 2,5s.</small>
+    <small style="opacity:.8">Passo 1: digite <b>REINICIAR</b>. Passo 2: segure o botão vermelho por 2,5s.</small>
     <input id="resetWord" placeholder="Digite REINICIAR">
     <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="keepLetter" checked style="width:auto">Manter cartinha de bom dia</label>
     <div class="hold-bar"><i id="holdFill"></i></div>
@@ -219,6 +214,7 @@ input,textarea{font:14px system-ui;padding:10px;border-radius:10px;border:2px so
 </div>
 
 <script>
+(function(){
 const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d'), W=cv.width, Hc=cv.height;
 const OUT=[
   {id:0,n:'Básica',ico:'🐾',cat:'Base',price:0},
@@ -285,9 +281,7 @@ const OBJ={
   chuveiro:{floor:2,x:72,y:286,need:'banho',txt:'Cheirosinho!',label:'Tomar banho'},
   cama:{floor:2,x:412,y:390,need:'sono',txt:'Que soneca boa.',label:'Dormir'}
 };
-const SPOTS=[
-  {floor:1,x:335,y:285},{floor:1,x:135,y:305},{floor:2,x:240,y:330},{floor:2,x:385,y:185}
-];
+const SPOTS=[{floor:1,x:335,y:285},{floor:1,x:135,y:305},{floor:2,x:240,y:330},{floor:2,x:385,y:185}];
 const DIRTY_AFTER=12*60e3;
 const FOOD={
   energetico:{n:'⚡ Energético',fome:10,sono:35,icon:'⚡',price:18,txt:'Ligado no 220! Corre mais rápido.'},
@@ -298,39 +292,25 @@ const FOOD={
 };
 const DAY=18*60e3, BUFF=60e3;
 let menu='', chat={}, logSig='', phoneTab='clothes', mgTimer=null, mgState=null, tripMode='';
-const phase=()=>(((Date.now()+H.off)%DAY)+DAY)%DAY/DAY;
-const hour=()=>(6+phase()*24)%24;
-const night=()=>hour()>=19||hour()<6;
-const buff=(p,t)=>p.buff&&p.buff.t===t&&Date.now()<p.buff.until;
-const gain=(p,x)=>{p.xp+=buff(p,'miojo')?x*2:x};
 const clamp=v=>Math.max(0,Math.min(100,v));
 const freshPantry=()=>({energetico:2,bolo:2,carne:1,sushi:1,miojo:3});
-const fresh=(x)=>({
-  x,y:295,floor:1,xp:0,coins:45,outfit:0,owned:[0],orders:[],
-  giftBox:[],receivedGifts:[],shelf:[],
-  pantry:freshPantry(),
-  love:0,loveT:Date.now(),needs:{fome:70,banho:70,sono:70,diversao:70},
-  needsT:Date.now(),act:null,buff:null,sleep:0,seen:0
-});
+const fresh=x=>({x,y:295,floor:1,xp:0,coins:45,outfit:0,owned:[0],orders:[],giftBox:[],receivedGifts:[],shelf:[],pantry:freshPantry(),love:0,loveT:Date.now(),needs:{fome:70,banho:70,sono:70,diversao:70},needsT:Date.now(),act:null,buff:null,sleep:0,seen:0});
 let P={p1:fresh(270),p2:fresh(365)};
-let H={
-  clean:{},f:{on:false,floor:1},off:0,memo:'',decor:[],
-  market:{p1:false,p2:false,lastBy:''},
-  pet:{on:true,name:'Chuchu',x:315,y:335,floor:1,happy:85,act:null,items:[]},
-  tv:{ytId:'',by:'',at:0},
-  letter:{t:'',by:'',at:0,readBy:''},
-  duo:{rps:{p1:'',p2:''},dice:null},
-  ach:{}
-};
+let H={clean:{},f:{on:false,floor:1},off:0,memo:'',decor:[],market:{p1:false,p2:false,lastBy:''},pet:{on:true,name:'Chuchu',x:315,y:335,floor:1,happy:85,act:null,items:[]},tv:{ytId:'',by:'',at:0},letter:{t:'',by:'',at:0,readBy:''},duo:{rps:{p1:'',p2:''},dice:null},ach:{}};
 let me=null, base=null, sala=null, ready=false, tree={}, lastLove=0, petTick=0, petSynced=false;
 const NAME={p1:'Luka',p2:'Nico'};
 const pos={p1:{x:270,y:295},p2:{x:365,y:295},f:{x:320,y:295},pet:{x:315,y:335}};
 const petGoal={x:315,y:335};
 const facing={p1:'front',p2:'front',f:'front'};
-const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 me=store('casinha-eu')||null;
 const other=()=>me==='p1'?'p2':'p1';
-const say=t=>$('msg').textContent=t;
+const say=t=>{$('msg').textContent=t};
+const phase=()=>(((Date.now()+H.off)%DAY)+DAY)%DAY/DAY;
+const hour=()=>(6+phase()*24)%24;
+const night=()=>hour()>=19||hour()<6;
+const buff=(p,t)=>p.buff&&p.buff.t===t&&Date.now()<p.buff.until;
+const gain=(p,x)=>{p.xp+=buff(p,'miojo')?x*2:x};
 const need=(p,k)=>clamp(p.needs[k]-(Date.now()-p.needsT)/60e3*1.2);
 const loveOf=p=>Math.max(0,p.love-(Date.now()-p.loveT)/60e3);
 const love=()=>clamp(loveOf(P.p1)+loveOf(P.p2));
@@ -349,21 +329,13 @@ function parseYT(url){
   return m?m[1]:'';
 }
 
-const SPRITES={};
-function loadSprite(key,src){const img=new Image();img.onload=()=>{SPRITES[key]=img};img.src=src}
-loadSprite('luka_front','luka_front.png');loadSprite('luka_back','luka_back.png');
-loadSprite('nico_front','nico_front.png');loadSprite('nico_back','nico_back.png');
-loadSprite('nika_front','nika_front.png');loadSprite('nika_back','nika_back.png');
-
 const api=path=>`${base}/casinha/${sala}/${path}.json`;
 let chain=Promise.resolve(), moved=false, sending=false;
-const patch=(path,data)=>fetch(api(path),{method:'PATCH',body:JSON.stringify(data)}).then(r=>{if(!r.ok)throw 0}).catch(()=>say('Modo local/offline: alterações salvas só neste aparelho.'));
+const patch=(path,data)=>fetch(api(path),{method:'PATCH',body:JSON.stringify(data)}).then(r=>{if(!r.ok)throw 0}).catch(()=>{});
 const write=(path,data)=>{if(base&&ready)chain=chain.then(()=>patch(path,data))};
+function autoSaveLocal(){try{store('casinha-autosave',JSON.stringify({at:Date.now(),P,H}))}catch(e){}}
 const saveMe=()=>{if(me){write(me,P[me]);autoSaveLocal()}};
 function saveHouse(p){for(const k in p){H[k]=typeof p[k]==='object'&&!Array.isArray(p[k])?Object.assign({},H[k],p[k]):p[k];write(k,p[k])}autoSaveLocal()}
-function autoSaveLocal(){
-  try{store('casinha-autosave',JSON.stringify({at:Date.now(),P,H}))}catch(e){}
-}
 setInterval(()=>{if(!moved||sending||!me||!ready)return;moved=false;
   if(H.f.on){const k=me==='p1'?'x':'y';H.f[k]=Math.round(pos.f[k]);if(base){sending=true;patch('f',{[k]:H.f[k],floor:H.f.floor||1}).finally(()=>sending=false)}}
   else if(base){sending=true;patch(me,P[me]).finally(()=>sending=false)}
@@ -372,11 +344,10 @@ setInterval(()=>{if(!moved||sending||!me||!ready)return;moved=false;
 const num=(v,d)=>Number.isFinite(v)?v:d;
 function load(k){
   const d=tree[k];if(!d)return;const b=fresh(P[k].x),n=d.needs||{};
-  const pan=Object.assign(freshPantry(),d.pantry||{});
   P[k]={x:num(d.x,b.x),y:num(d.y,b.y),floor:num(d.floor,1),xp:num(d.xp,0),coins:num(d.coins,45),outfit:num(d.outfit,0),
     owned:Array.isArray(d.owned)?d.owned:[0],orders:Array.isArray(d.orders)?d.orders:[],
     giftBox:Array.isArray(d.giftBox)?d.giftBox:[],receivedGifts:Array.isArray(d.receivedGifts)?d.receivedGifts:[],shelf:Array.isArray(d.shelf)?d.shelf:[],
-    pantry:pan,love:num(d.love,0),loveT:num(d.loveT,b.loveT),needsT:num(d.needsT,b.needsT),
+    pantry:Object.assign(freshPantry(),d.pantry||{}),love:num(d.love,0),loveT:num(d.loveT,b.loveT),needsT:num(d.needsT,b.needsT),
     needs:{fome:num(n.fome,70),banho:num(n.banho,70),sono:num(n.sono,70),diversao:num(n.diversao,70)},act:d.act||null,buff:d.buff||null,sleep:num(d.sleep,0),seen:num(d.seen,0)};
 }
 function setAt(path,data){
@@ -389,18 +360,13 @@ function apply(){
   for(const k of ['p1','p2'])if(tree[k]&&!(ready&&k===me)){load(k);if(!ready)pos[k]={x:P[k].x,y:P[k].y}}
   const was=H.f.on,f=tree.f||{};
   const off=num((tree.tempo||{}).off,0),skipped=ready&&off!==H.off;
-  const m=tree.market||{}, pet=tree.pet||{}, tv=tree.tv||{}, lt=tree.letter||{}, duo=tree.duo||{};
-  H={
-    clean:tree.clean||{},f:{on:!!f.on,x:num(f.x,320),y:num(f.y,295),floor:num(f.floor,1)},off,
-    memo:typeof tree.memo==='string'?tree.memo:(tree.memo&&tree.memo.t)||'',
-    decor:Array.isArray(tree.decor)?tree.decor:[],
+  const m=tree.market||{},pet=tree.pet||{},tv=tree.tv||{},lt=tree.letter||{},duo=tree.duo||{};
+  H={clean:tree.clean||{},f:{on:!!f.on,x:num(f.x,320),y:num(f.y,295),floor:num(f.floor,1)},off,
+    memo:typeof tree.memo==='string'?tree.memo:(tree.memo&&tree.memo.t)||'',decor:Array.isArray(tree.decor)?tree.decor:[],
     market:{p1:!!m.p1,p2:!!m.p2,lastBy:m.lastBy||''},
     pet:{on:pet.on!==false,name:(typeof pet.name==='string'&&pet.name.trim())?pet.name.trim().slice(0,14):'Chuchu',x:num(pet.x,315),y:num(pet.y,335),floor:num(pet.floor,1),happy:clamp(num(pet.happy,85)),act:pet.act||null,items:Array.isArray(pet.items)?pet.items:[]},
-    tv:{ytId:tv.ytId||'',by:tv.by||'',at:num(tv.at,0)},
-    letter:{t:lt.t||'',by:lt.by||'',at:num(lt.at,0),readBy:lt.readBy||''},
-    duo:{rps:(duo.rps&&typeof duo.rps==='object')?duo.rps:{p1:'',p2:''},dice:duo.dice||null},
-    ach:tree.ach||{}
-  };
+    tv:{ytId:tv.ytId||'',by:tv.by||'',at:num(tv.at,0)},letter:{t:lt.t||'',by:lt.by||'',at:num(lt.at,0),readBy:lt.readBy||''},
+    duo:{rps:(duo.rps&&typeof duo.rps==='object')?duo.rps:{p1:'',p2:''},dice:duo.dice||null},ach:tree.ach||{}};
   petGoal.x=H.pet.x;petGoal.y=H.pet.y;
   if(!petSynced){pos.pet={x:H.pet.x,y:H.pet.y};petSynced=true}
   $('memoTxt').textContent=H.memo||'Nenhum recadinho ainda.';
@@ -409,17 +375,14 @@ function apply(){
   if(skipped)wake();
   chat=Object.assign({},tree.chat||{});showChat();
   if(!was&&H.f.on)pos.f={x:H.f.x,y:H.f.y};
-  if(!$('marketModal').hidden)renderMarket();
-  if(!$('tvModal').hidden)renderTV();
-  if(!$('duoModal').hidden)renderDuo();
 }
 function connect(){
-  const es=new EventSource(`${base}/casinha/${sala}.json`);
-  const on=merge=>e=>{const m=JSON.parse(e.data);
-    if(merge)for(const k in m.data)setAt(m.path+'/'+k,m.data[k]);else setAt(m.path,m.data);
-    apply();if(!ready){ready=true;say('Casa conectada!')}ui()};
-  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
-  es.onerror=()=>say('Sem conexão com o banco; modo local liberado.');
+  try{
+    const es=new EventSource(`${base}/casinha/${sala}.json`);
+    const on=merge=>e=>{try{const m=JSON.parse(e.data);if(merge)for(const k in m.data)setAt(m.path+'/'+k,m.data[k]);else setAt(m.path,m.data);apply();if(!ready){ready=true;say('Casa conectada!')}ui()}catch(err){}};
+    es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
+    es.onerror=()=>{ready=true;say('Modo local liberado.')};
+  }catch(e){ready=true}
 }
 function start(){
   const q=new URLSearchParams(location.hash.slice(1));
@@ -428,14 +391,13 @@ function start(){
   if(base&&sala){base=base.replace(/\/$/,'');store('casinha-db',base);store('casinha-sala',sala);$('invite').hidden=false;connect()}
   else{base=null;ready=true;$('setup').hidden=false;$('pick').hidden=false;say('Modo local ativo. Escolha seu personagem!')}
 }
-$('go').onclick=()=>{const u=$('url').value.trim().replace(/\/$/,'');if(!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u)){say('Esse endereço não parece o do Realtime Database.');return}const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('');location.hash=new URLSearchParams({db:u,sala:code});location.reload()};
-$('solo').onclick=()=>{ready=true;$('setup').hidden=true;$('pick').hidden=!!me;say('Modo de teste: nada é salvo nem enviado.')};
-$('invite').onclick=()=>{const link=location.origin+location.pathname+'#'+new URLSearchParams({db:base,sala});navigator.clipboard.writeText(link).then(()=>say('Link copiado!')).catch(()=>prompt('Copie o link:',link))};
+$('go').onclick=()=>{const u=$('url').value.trim().replace(/\/$/,'');if(!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u)){say('Endereço do Realtime Database inválido.');return}const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('');location.hash=new URLSearchParams({db:u,sala:code});location.reload()};
+$('solo').onclick=()=>{ready=true;$('setup').hidden=true;$('pick').hidden=!!me;say('Modo de teste ativo.')};
+$('invite').onclick=()=>{const link=location.origin+location.pathname+'#'+new URLSearchParams({db:base,sala});navigator.clipboard?.writeText(link).then(()=>say('Link copiado!')).catch(()=>prompt('Copie o link:',link))};
 
 function choose(k){me=k;store('casinha-eu',k||'');$('pick').hidden=!!k;$('setup').hidden=true;if(k)pos[k]={x:P[k].x,y:P[k].y};apply();ui()}
 $('pick').onclick=e=>{const p=e.target.dataset.p;if(p)choose(p)};
 $('swap').onclick=()=>choose(null);
-
 $('memoForm').onsubmit=e=>{e.preventDefault();const t=$('memoIn').value.trim().slice(0,80);if(!t||!me)return;const full=`${NAME[me]}: ${t}`;H.memo=full;$('memoTxt').textContent=full;$('memoIn').value='';write('memo',{t:full});say('Recadinho fixado!')};
 
 function renderPhone(){
@@ -450,7 +412,7 @@ function renderPhone(){
       card.innerHTML=`<div class="ico">${it.ico}</div><b>${it.n}</b><small style="opacity:.7">${it.cat}</small><span class="price">💰 ${it.price}</span>`;
       const btn=document.createElement('button');
       if(owned){btn.textContent='Já tem';btn.disabled=true}
-      else{btn.className='shop';btn.textContent='Comprar';btn.disabled=p.coins<it.price;btn.onclick=()=>{p.coins-=it.price;p.owned.push(it.id);saveMe();renderPhone();ui();say(`Comprou ${it.n}!`)}}
+      else{btn.className='shop';btn.textContent='Comprar';btn.disabled=p.coins<it.price;btn.onclick=()=>{p.coins-=it.price;p.owned.push(it.id);saveMe();renderPhone();ui()}}
       card.append(btn);grid.append(card);
     });body.append(grid);
   }else if(phoneTab==='decor'){
@@ -460,7 +422,7 @@ function renderPhone(){
       card.innerHTML=`<div class="ico">${it.ico}</div><b>${it.n}</b><small style="opacity:.7">${it.desc}</small><span class="price">💰 ${it.price}</span>`;
       const btn=document.createElement('button');
       if(has){btn.textContent='Na casa';btn.disabled=true}
-      else{btn.className='shop';btn.textContent='Comprar';btn.disabled=p.coins<it.price;btn.onclick=()=>{p.coins-=it.price;H.decor=[...H.decor,it.id];unlock('decor_home');saveMe();saveHouse({decor:H.decor});renderPhone();ui();say(`Decorou com ${it.n}!`)}}
+      else{btn.className='shop';btn.textContent='Comprar';btn.disabled=p.coins<it.price;btn.onclick=()=>{p.coins-=it.price;H.decor=[...H.decor,it.id];unlock('decor_home');saveMe();saveHouse({decor:H.decor});renderPhone();ui()}}
       card.append(btn);grid.append(card);
     });body.append(grid);
   }else if(phoneTab==='pet'){
@@ -470,7 +432,7 @@ function renderPhone(){
       card.innerHTML=`<div class="ico">${it.ico}</div><b>${it.n}</b><small style="opacity:.7">${it.desc}</small><span class="price">💰 ${it.price}</span>`;
       const btn=document.createElement('button');
       if(has){btn.textContent='No furão';btn.disabled=true}
-      else{btn.className='shop';btn.textContent='Comprar';btn.disabled=p.coins<it.price;btn.onclick=()=>{p.coins-=it.price;H.pet.items=[...(H.pet.items||[]),it.id];H.pet.happy=clamp((H.pet.happy||85)+10);unlock('pet_gift');saveMe();saveHouse({pet:H.pet});renderPhone();ui();say(`Mimo pro ${H.pet.name}!`)}}
+      else{btn.className='shop';btn.textContent='Comprar';btn.disabled=p.coins<it.price;btn.onclick=()=>{p.coins-=it.price;H.pet.items=[...(H.pet.items||[]),it.id];H.pet.happy=clamp((H.pet.happy||85)+10);unlock('pet_gift');saveMe();saveHouse({pet:H.pet});renderPhone();ui()}}
       card.append(btn);grid.append(card);
     });body.append(grid);
   }else if(phoneTab==='gifts'){
@@ -478,15 +440,13 @@ function renderPhone(){
       const boxG=document.createElement('div');boxG.className='item';boxG.style.border='2px solid var(--shop)';
       boxG.innerHTML=`<b>🎁 Presentes recebidos (${p.receivedGifts.length})</b>`;
       const openBtn=document.createElement('button');openBtn.className='shop';openBtn.textContent='Desembrulhar próximo';
-      openBtn.onclick=()=>{const gItem=p.receivedGifts.shift();p.shelf=[...(p.shelf||[]),gItem];p.love=Math.min(100,loveOf(p)+12);p.loveT=Date.now();gain(p,15);saveMe();apply();renderPhone();ui();say(`Desembruhou ${gItem.ico} ${gItem.n}!`)};
+      openBtn.onclick=()=>{const gItem=p.receivedGifts.shift();p.shelf=[...(p.shelf||[]),gItem];p.love=Math.min(100,loveOf(p)+12);p.loveT=Date.now();gain(p,15);saveMe();apply();renderPhone();ui();say(`Desembrulhou ${gItem.ico} ${gItem.n}!`)};
       boxG.append(openBtn);body.append(boxG);
     }
     if(p.giftBox&&p.giftBox.length){
-      const wrapBox=document.createElement('div');wrapBox.className='item';
-      wrapBox.innerHTML=`<b>📦 Na sua caixa de surpresa:</b>`;
+      const wrapBox=document.createElement('div');wrapBox.className='item';wrapBox.innerHTML=`<b>📦 Na sua caixa de surpresa:</b>`;
       p.giftBox.forEach((gItem,idx)=>{
-        const row=document.createElement('div');row.className='order';
-        row.innerHTML=`<span>${gItem.ico} ${gItem.n}</span>`;
+        const row=document.createElement('div');row.className='order';row.innerHTML=`<span>${gItem.ico} ${gItem.n}</span>`;
         const sb=document.createElement('button');sb.className='on';sb.style.padding='5px 8px';sb.textContent=`Mandar pro ${NAME[other()]}`;
         sb.onclick=()=>{const o=P[other()];o.receivedGifts=[...(o.receivedGifts||[]),Object.assign({},gItem,{from:NAME[me],at:Date.now()})];p.giftBox.splice(idx,1);unlock('gift_sent');saveMe();if(base&&ready)write(other(),{receivedGifts:o.receivedGifts});renderPhone();say(`Presente enviado para ${NAME[other()]}!`)};
         row.append(sb);wrapBox.append(row);
@@ -497,14 +457,13 @@ function renderPhone(){
       const card=document.createElement('div');card.className='item';
       card.innerHTML=`<div class="ico">${it.ico}</div><b>${it.n}</b><small style="opacity:.7">${it.cat}</small><span class="price">💰 ${it.price}</span>`;
       const btn=document.createElement('button');btn.className='shop';btn.textContent='Embrulhar';btn.disabled=p.coins<it.price;
-      btn.onclick=()=>{p.coins-=it.price;p.giftBox=[...(p.giftBox||[]),{id:it.id,n:it.n,ico:it.ico}];saveMe();renderPhone();ui();say(`Embrulhou ${it.n}!`)};
+      btn.onclick=()=>{p.coins-=it.price;p.giftBox=[...(p.giftBox||[]),{id:it.id,n:it.n,ico:it.ico}];saveMe();renderPhone();ui()};
       card.append(btn);grid.append(card);
     });body.append(grid);
   }else{
     const grid=document.createElement('div');grid.className='shop-grid';
     OUT.filter(x=>p.owned.includes(x.id)).forEach(it=>{
-      const card=document.createElement('div');card.className='item';
-      card.innerHTML=`<div class="ico">${it.ico}</div><b>${it.n}</b>`;
+      const card=document.createElement('div');card.className='item';card.innerHTML=`<div class="ico">${it.ico}</div><b>${it.n}</b>`;
       const btn=document.createElement('button');const eq=p.outfit===it.id;btn.textContent=eq?'Vestindo':'Equipar';if(eq)btn.className='on';
       btn.onclick=()=>{p.outfit=it.id;saveMe();renderPhone();ui()};card.append(btn);grid.append(card);
     });body.append(grid);
@@ -545,17 +504,9 @@ function goTrip(mode){
 }
 function renderTrips(){
   const xp=totalXP(),b=$('tripsBody');b.innerHTML='';
-  const list=[
-    {id:'park',n:'🧺 Parque',req:0,d:'Piquenique e ar livre'},
-    {id:'pool',n:'🏊 Piscina',req:120,d:'Desbloqueia com 120 XP do casal'},
-    {id:'arcade',n:'🕹️ Fliperama',req:250,d:'Desbloqueia com 250 XP do casal'},
-    {id:'jam',n:'🎸 Jam Musical',req:400,d:'Desbloqueia com 400 XP do casal'}
-  ];
-  list.forEach(t=>{
-    const ok=xp>=t.req,card=document.createElement('div');card.className='order';
-    card.innerHTML=`<span><b>${t.n}</b><br><small style="opacity:.75">${t.d}</small></span>`;
-    const btn=document.createElement('button');btn.className='trip';btn.textContent=ok?'Ir':'🔒 '+t.req+' XP';btn.disabled=!ok;
-    btn.onclick=()=>goTrip(t.id);card.append(btn);b.append(card);
+  [{id:'park',n:'🧺 Parque',req:0,d:'Piquenique e ar livre'},{id:'pool',n:'🏊 Piscina',req:120,d:'120 XP do casal'},{id:'arcade',n:'🕹️ Fliperama',req:250,d:'250 XP do casal'},{id:'jam',n:'🎸 Jam Musical',req:400,d:'400 XP do casal'}].forEach(t=>{
+    const ok=xp>=t.req,card=document.createElement('div');card.className='order';card.innerHTML=`<span><b>${t.n}</b><br><small style="opacity:.75">${t.d}</small></span>`;
+    const btn=document.createElement('button');btn.className='trip';btn.textContent=ok?'Ir':'🔒 '+t.req+' XP';btn.disabled=!ok;btn.onclick=()=>goTrip(t.id);card.append(btn);b.append(card);
   });
   if(tripMode){const back=document.createElement('button');back.textContent='Voltar para casa 🏠';back.onclick=()=>{tripMode='';$('tripsModal').hidden=true};b.append(back)}
 }
@@ -563,29 +514,12 @@ $('openTrips').onclick=()=>{if(!me){say('Escolha seu personagem primeiro.');retu
 $('closeTrips').onclick=()=>{$('tripsModal').hidden=true};
 
 function renderDuo(){
-  const b=$('duoBody'),p=P[me];
-  const rps=H.duo.rps||{p1:'',p2:''};
-  const bothPicked=rps.p1&&rps.p2;
+  const b=$('duoBody'),p=P[me],rps=H.duo.rps||{p1:'',p2:''},bothPicked=rps.p1&&rps.p2;
   let res='Escolham juntos para ganhar +20 diversão e +10 XP!';
-  if(bothPicked){
-    const win=rps.p1===rps.p2?'Empate fofo!':((rps.p1==='🪨'&&rps.p2==='✂️')||(rps.p1==='📄'&&rps.p2==='🪨')||(rps.p1==='✂️'&&rps.p2==='📄')?'Luka venceu!':'Nico venceu!');
-    res=`Luka: ${rps.p1} · Nico: ${rps.p2} → ${win}`;
-  }
-  b.innerHTML=`<div class="mg-target">${res}</div>
-  <div class="row" style="justify-content:center">${['🪨','📄','✂️'].map(ic=>`<button data-rps="${ic}" style="background:var(--soft);font-size:20px">${ic}</button>`).join('')}</div>
-  <button id="rollDiceBtn" class="on">🎲 Rolar dados de RPG (d20 + d6)</button>
-  <div id="diceOut" class="badge">${H.duo.dice?`Última rolagem por ${H.duo.dice.by}: d20=${H.duo.dice.d20} · d6=${H.duo.dice.d6}`:'Nenhuma rolagem ainda.'}</div>`;
-  b.querySelectorAll('[data-rps]').forEach(btn=>btn.onclick=()=>{
-    H.duo.rps[me]=btn.dataset.rps;
-    if(H.duo.rps.p1&&H.duo.rps.p2){refill(p);p.needs.diversao=clamp(p.needs.diversao+20);gain(p,10);unlock('duo_play');saveMe()}
-    write('duo',{rps:H.duo.rps});renderDuo();ui();
-  });
-  $('rollDiceBtn').onclick=()=>{
-    const d20=Math.floor(Math.random()*20)+1,d6=Math.floor(Math.random()*6)+1;
-    H.duo.dice={by:NAME[me],d20,d6,at:Date.now()};
-    refill(p);p.needs.diversao=clamp(p.needs.diversao+15);gain(p,8);unlock('duo_play');saveMe();
-    write('duo',{dice:H.duo.dice});renderDuo();ui();
-  };
+  if(bothPicked){const win=rps.p1===rps.p2?'Empate fofo!':((rps.p1==='🪨'&&rps.p2==='✂️')||(rps.p1==='📄'&&rps.p2==='🪨')||(rps.p1==='✂️'&&rps.p2==='📄')?'Luka venceu!':'Nico venceu!');res=`Luka: ${rps.p1} · Nico: ${rps.p2} → ${win}`}
+  b.innerHTML=`<div class="mg-target">${res}</div><div class="row" style="justify-content:center">${['🪨','📄','✂️'].map(ic=>`<button data-rps="${ic}" style="background:var(--soft);font-size:20px">${ic}</button>`).join('')}</div><button id="rollDiceBtn" class="on">🎲 Rolar dados de RPG (d20 + d6)</button><div id="diceOut" class="badge">${H.duo.dice?`Última rolagem por ${H.duo.dice.by}: d20=${H.duo.dice.d20} · d6=${H.duo.dice.d6}`:'Nenhuma rolagem ainda.'}</div>`;
+  b.querySelectorAll('[data-rps]').forEach(btn=>btn.onclick=()=>{H.duo.rps[me]=btn.dataset.rps;if(H.duo.rps.p1&&H.duo.rps.p2){refill(p);p.needs.diversao=clamp(p.needs.diversao+20);gain(p,10);unlock('duo_play');saveMe()}write('duo',{rps:H.duo.rps});renderDuo();ui()});
+  $('rollDiceBtn').onclick=()=>{const d20=Math.floor(Math.random()*20)+1,d6=Math.floor(Math.random()*6)+1;H.duo.dice={by:NAME[me],d20,d6,at:Date.now()};refill(p);p.needs.diversao=clamp(p.needs.diversao+15);gain(p,8);unlock('duo_play');saveMe();write('duo',{dice:H.duo.dice});renderDuo();ui()};
 }
 $('openDuo').onclick=()=>{if(!me){say('Escolha seu personagem primeiro.');return}renderDuo();$('duoModal').hidden=false};
 $('closeDuo').onclick=()=>{$('duoModal').hidden=true};
@@ -598,8 +532,7 @@ $('tvClear').onclick=()=>{H.tv={ytId:'',by:'',at:Date.now()};write('tv',H.tv);re
 
 function renderAch(){
   const b=$('achBody');b.innerHTML='';const xp=totalXP();
-  const mBox=document.createElement('div');mBox.className='item';
-  mBox.innerHTML=`<b>⭐ XP do casal: ${xp}</b>`+XP_MILESTONES.map(m=>`<div>${xp>=m.xp?'✅':'🔒'} ${m.ico} ${m.n} (${m.xp} XP)</div>`).join('');
+  const mBox=document.createElement('div');mBox.className='item';mBox.innerHTML=`<b>⭐ XP do casal: ${xp}</b>`+XP_MILESTONES.map(m=>`<div>${xp>=m.xp?'✅':'🔒'} ${m.ico} ${m.n} (${m.xp} XP)</div>`).join('');
   b.append(mBox);
   ACHS.forEach(a=>{const ok=!!(H.ach&&H.ach[a.id]);const d=document.createElement('div');d.className='order';d.style.opacity=ok?'1':'.55';d.innerHTML=`<span>${a.ico} <b>${a.n}</b><br><small style="opacity:.8">${a.d}</small></span><span>${ok?'✅':'🔒'}</span>`;b.append(d)});
 }
@@ -619,34 +552,24 @@ $('openSave').onclick=()=>{$('saveBox').value=JSON.stringify({P,H});$('resetWord
 $('closeSave').onclick=()=>{$('saveModal').hidden=true};
 $('saveExport').onclick=()=>{const txt=JSON.stringify({P,H});$('saveBox').value=txt;navigator.clipboard?.writeText(txt).catch(()=>{});say('Save copiado!')};
 $('saveAutoRestore').onclick=()=>{const raw=store('casinha-autosave');if(!raw){say('Sem auto-save local.');return}$('saveBox').value=raw;say('Auto-save carregado na caixa.')};
-$('saveImport').onclick=()=>{
-  try{const data=JSON.parse($('saveBox').value);if(!data.P||!data.H)throw 0;
-    P=data.P;H=Object.assign(H,data.H);autoSaveLocal();
-    if(base&&ready){write('p1',P.p1);write('p2',P.p2);saveHouse(H)}
-    apply();ui();say('Save carregado com sucesso!');$('saveModal').hidden=true;
-  }catch(e){say('JSON de save inválido.')}
-};
-let holdRaf=null,holdStart=0;
-function stopHold(){cancelAnimationFrame(holdRaf);holdRaf=null;$('holdFill').style.width='0%'}
+$('saveImport').onclick=()=>{try{const data=JSON.parse($('saveBox').value);if(!data.P||!data.H)throw 0;P=data.P;H=Object.assign(H,data.H);autoSaveLocal();if(base&&ready){write('p1',P.p1);write('p2',P.p2);saveHouse(H)}apply();ui();say('Save carregado!');$('saveModal').hidden=true}catch(e){say('JSON inválido.')}};
+
+let holdTimer=null,holdStart=0;
+function stopHold(){clearInterval(holdTimer);holdTimer=null;$('holdFill').style.width='0%'}
 function startHold(){
   if($('resetWord').value.trim().toUpperCase()!=='REINICIAR'){say('Digite REINICIAR no passo 1.');return}
-  holdStart=performance.now();
-  const tick=now=>{
-    const pct=Math.min(100,(now-holdStart)/2500*100);
+  stopHold();holdStart=Date.now();
+  holdTimer=setInterval(()=>{
+    const pct=Math.min(100,(Date.now()-holdStart)/2500*100);
     $('holdFill').style.width=pct+'%';
     if(pct>=100){
       stopHold();
       const keep=$('keepLetter').checked?H.letter:{t:'',by:'',at:0,readBy:''};
       P={p1:fresh(270),p2:fresh(365)};
       H={clean:{},f:{on:false,floor:1},off:0,memo:'',decor:[],market:{p1:false,p2:false,lastBy:''},pet:{on:true,name:'Chuchu',x:315,y:335,floor:1,happy:85,act:null,items:[]},tv:{ytId:'',by:'',at:0},letter:keep,duo:{rps:{p1:'',p2:''},dice:null},ach:{}};
-      tripMode='';autoSaveLocal();
-      if(base&&ready){write('p1',P.p1);write('p2',P.p2);saveHouse(H)}
-      apply();ui();$('saveModal').hidden=true;say('Progresso reiniciado!');
-      return;
+      tripMode='';autoSaveLocal();if(base&&ready){write('p1',P.p1);write('p2',P.p2);saveHouse(H)}apply();ui();$('saveModal').hidden=true;say('Progresso reiniciado!');
     }
-    holdRaf=requestAnimationFrame(tick);
-  };
-  holdRaf=requestAnimationFrame(tick);
+  },50);
 }
 $('holdReset').onpointerdown=startHold;
 $('holdReset').onpointerup=$('holdReset').onpointerleave=$('holdReset').onpointercancel=stopHold;
@@ -763,28 +686,29 @@ function house(){
   SPOTS.forEach((s,i)=>{if(s.floor===fl&&dirty(i)){dot(s.x,s.y,13,'#8a6b4a');dot(s.x+14,s.y+7,8,'#8a6b4a');text('limpar',s.x,s.y+30,12,'#fff')}});
 }
 function dark(){if(!tripMode&&night()){g.fillStyle='rgba(20,22,70,.36)';g.fillRect(0,48,W,Hc-48);if(H.decor.includes('lamp_moon')){const l=g.createRadialGradient(410,160,8,410,160,130);l.addColorStop(0,'rgba(255,230,150,.45)');l.addColorStop(1,'rgba(255,230,150,0)');g.fillStyle=l;g.fillRect(280,48,240,240)}}const h=hour();box(8,8,76,26,'#fff',12);text((night()?'🌙 ':'☀️ ')+String(Math.floor(h)).padStart(2,'0')+'h',46,26,14);box(W-124,8,116,26,'#fff',12);text(tripMode?tripMode.toUpperCase():(curFloor()===2?'2º andar':'1º andar'),W-66,26,13)}
-function doll(x,y,color,outfit,label,hair='#4a2f25',spriteKey=null){g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x,y+3,22,8,0,0,7);g.fill();const img=spriteKey&&SPRITES[spriteKey];if(img&&img.complete&&img.naturalWidth){const h=130,w=h*(img.naturalWidth/img.naturalHeight);g.drawImage(img,x-w/2,y-h+22,w,h);if(outfit===4){dot(x-7,y-106,6,'#e5396b');dot(x+7,y-106,6,'#e5396b');dot(x,y-106,3.5,'#a81f4a')}if(outfit===5){g.fillStyle='#f5c542';g.beginPath();[[-11,-102],[-11,-116],[-4,-108],[0,-118],[4,-108],[11,-116],[11,-102]].forEach(([a,b])=>g.lineTo(x+a,y+b));g.fill()}text(label,x,y+18,12,'#fff');return}box(x-10,y-10,8,12,'#3b3460',3);box(x+2,y-10,8,12,'#3b3460',3);box(x-14,y-30,28,24,outfit===3?'#7d6bd1':color);dot(x,y-42,15,hair);dot(x,y-39,13,'#f2c29b');dot(x-5,y-40,2,'#2b2547');dot(x+5,y-40,2,'#2b2547');dot(x-8,y-35,2.5,'#ef9aa6');dot(x+8,y-35,2.5,'#ef9aa6');text(label,x,y+18,12,'#fff')}
+function doll(x,y,color,outfit,label,hair='#4a2f25'){g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x,y+3,22,8,0,0,7);g.fill();box(x-10,y-10,8,12,'#3b3460',3);box(x+2,y-10,8,12,'#3b3460',3);box(x-14,y-30,28,24,outfit===3?'#7d6bd1':color);dot(x,y-42,15,hair);dot(x,y-39,13,'#f2c29b');dot(x-5,y-40,2,'#2b2547');dot(x+5,y-40,2,'#2b2547');dot(x-8,y-35,2.5,'#ef9aa6');dot(x+8,y-35,2.5,'#ef9aa6');if(outfit===4){dot(x-7,y-58,5,'#e5396b');dot(x+7,y-58,5,'#e5396b')}if(outfit===5){g.fillStyle='#f5c542';g.beginPath();[[-9,-54],[-9,-66],[-3,-59],[0,-68],[3,-59],[9,-66],[9,-54]].forEach(([a,b])=>g.lineTo(x+a,y+b));g.fill()}text(label,x,y+18,12,'#fff')}
 function step(a,b,k){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<2.5){a.x=b.x;a.y=b.y;return true}if(k&&Math.abs(dy)>0.4)facing[k]=dy<0?'back':'front';a.x+=dx/d*2.5;a.y+=dy/d*2.5;return false}
 function frame(){
   walk();updatePet();house();const fl=curFloor();
   if(H.f.on&&!tripMode){
     for(const k of ['x','y']){const mine=me&&(me==='p1')===(k==='x');if(!mine){const prev=pos.f[k];pos.f[k]+=(H.f[k]-pos.f[k])*.2;if(k==='y'&&Math.abs(pos.f[k]-prev)>0.2)facing.f=pos.f[k]<prev?'back':'front'}}
-    g.save();g.translate(pos.f.x,pos.f.y);g.scale(1.2,1.2);doll(0,0,'#a368c9',P[me||'p1'].outfit,'Nika','#7a3f6b','nika_'+facing.f);g.restore();
+    g.save();g.translate(pos.f.x,pos.f.y);g.scale(1.2,1.2);doll(0,0,'#a368c9',P[me||'p1'].outfit,'Nika','#7a3f6b');g.restore();
   }else{
     const actors=['p1','p2'].filter(k=>tripMode||((P[k].floor||1)===fl)).map(k=>({type:'p',k,y:pos[k].y}));
     if(H.pet.on&&!tripMode&&(H.pet.floor||1)===fl)actors.push({type:'pet',k:'pet',y:pos.pet.y});
     actors.sort((a,b)=>a.y-b.y).forEach(it=>{
       if(it.type==='pet'){drawPet(pos.pet.x,pos.pet.y,H.pet);return}
       const k=it.k;if(k!==me)step(pos[k],P[k],k);
-      doll(pos[k].x,pos[k].y,k==='p1'?'#e5678f':'#4b86d6',P[k].outfit,NAME[k]+(k===me?' (você)':''),'#4a2f25',(k==='p1'?'luka':'nico')+'_'+facing[k]);
-      const q=P[k];if(q.buff&&Date.now()<q.buff.until&&FOOD[q.buff.t])text(FOOD[q.buff.t].icon,pos[k].x+24,pos[k].y-96+Math.sin(Date.now()/200)*3,16);
-      if(Date.now()-q.sleep<120e3&&night())text('z Z z',pos[k].x-20,pos[k].y-106,13,'#fff');
-      const a=P[k].act;if(a&&Date.now()-a.at<2500){const h=(Date.now()-a.at)/60;text({beijo:'♥ smack ♥',carinho:'♥ cafuné ♥',danca:'♪ dançando ♪'}[a.type]||'♥ abraço ♥',pos[k].x,pos[k].y-112-h,14,'#ff80ab')}
+      doll(pos[k].x,pos[k].y,k==='p1'?'#e5678f':'#4b86d6',P[k].outfit,NAME[k]+(k===me?' (você)':''),'#4a2f25');
+      const q=P[k];if(q.buff&&Date.now()<q.buff.until&&FOOD[q.buff.t])text(FOOD[q.buff.t].icon,pos[k].x+24,pos[k].y-74+Math.sin(Date.now()/200)*3,16);
+      if(Date.now()-q.sleep<120e3&&night())text('z Z z',pos[k].x-20,pos[k].y-80,13,'#fff');
+      const a=P[k].act;if(a&&Date.now()-a.at<2500){const h=(Date.now()-a.at)/60;text({beijo:'♥ smack ♥',carinho:'♥ cafuné ♥',danca:'♪ dançando ♪'}[a.type]||'♥ abraço ♥',pos[k].x,pos[k].y-86-h,14,'#ff80ab')}
     });
   }
   dark();if(!H.f.on&&!tripMode)for(const k of ['p1','p2'])if((P[k].floor||1)===fl)bubble(k,pos[k].x,pos[k].y);ui();requestAnimationFrame(frame);
 }
 $('pick').hidden=!!me;start();ui();frame();
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa casinha</title>
+<meta name="claude:search" content="Joguinho para duas pessoas cuidarem juntas de uma casa, cada uma com um bonequinho. Tem tarefas, necessidades, XP, roupinhas, abraços e beijinhos. Estilo The Sims simples.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<style>
+/* layout: casa no centro, status em cima, ações embaixo */
+:root{--bg:#eef0fb;--fg:#2b2547;--card:#fff;--acc:#d9467a;--soft:#dcdff5;--ok:#3f9d78}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1930;--fg:#f0edff;--card:#2a2645;--acc:#ff7aa8;--soft:#423c68;--ok:#6fd0a8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1930;--fg:#f0edff;--card:#2a2645;--acc:#ff7aa8;--soft:#423c68;--ok:#6fd0a8;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:Fredoka,system-ui,sans-serif}
+main{max-width:460px;margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
+h1{font-size:22px;margin:0;font-weight:600}
+canvas{width:100%;border-radius:14px;touch-action:manipulation;display:block}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.bar span{font-size:12px}.bar i{display:block;height:8px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--ok)}
+.bar.love{grid-column:1/-1}.bar.love b{background:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 14px Fredoka,system-ui,sans-serif;border:0;border-radius:10px;padding:10px 14px;background:var(--card);color:var(--fg);cursor:pointer}
+button.on{background:var(--acc);color:var(--bg)}button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid var(--acc)}
+#msg{min-height:20px;font-size:14px}
+.pad{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#joy{width:120px;height:120px;border-radius:50%;background:var(--soft);position:relative;touch-action:none;flex:none}
+#knob{width:52px;height:52px;border-radius:50%;background:var(--acc);position:absolute;left:34px;top:34px;pointer-events:none}
+#acts{justify-content:flex-end;flex:1;min-width:0}#acts button{padding:16px 18px;font-size:16px}
+input{font:14px system-ui;padding:10px;border-radius:10px;border:2px solid var(--soft);background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
+#log{background:var(--card);border-radius:12px;padding:8px 10px;height:84px;overflow-y:auto;font-size:14px;overflow-wrap:anywhere}
+#log:empty::before{content:"Nenhuma mensagem ainda";opacity:.6}
+#chat{display:flex;gap:8px}#chat input{flex:1;min-width:0;font-size:16px}
+#kao{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#kao button{flex:none;padding:8px 10px}
+.pick{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+body{margin:0}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Nossa casinha</h1>
+<div class="pick" id="setup" hidden><strong>Ligar os dois celulares</strong><input id="url" placeholder="Cole o endereço do banco (https://...)" autocomplete="off"><div class="row"><button id="go">Criar nossa casa</button><button id="solo">Testar sozinho</button></div></div>
+<div class="pick" id="pick"><strong>Quem é você?</strong><div class="row"><button data-p="p1">Luka (rosa)</button><button data-p="p2">Nico (azul)</button></div><span>Cada um escolhe um diferente.</span></div>
+<div class="bars" id="bars"></div>
+<canvas id="c" width="360" height="420" aria-label="A casinha"></canvas>
+<div id="msg" role="status">Ande com o joystick e chegue perto das coisas.</div>
+<div id="log" aria-live="polite"></div>
+<form id="chat"><input id="say" maxlength="120" placeholder="Escreva um recadinho..." autocomplete="off" enterkeyhint="send"><button>Enviar</button></form>
+<div class="row" id="kao" aria-label="Kaomojis"></div>
+<div class="pad"><div id="joy" aria-label="Joystick"><div id="knob"></div></div><div class="row" id="acts"></div></div>
+<div><strong id="xp"></strong><div class="row" id="outfits"></div></div>
+<div class="row"><button id="swap">Trocar de personagem</button><button id="invite" hidden>Copiar link de convite</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
+const OUT=[{n:'Básica',xp:0},{n:'Listrada',xp:40},{n:'Pijama',xp:100},{n:'Lacinho',xp:180},{n:'Coroa',xp:300}];
+const OBJ={geladeira:{x:40,y:110,need:'fome',txt:'Nham! Barriga cheia.'},chuveiro:{x:318,y:110,need:'banho',txt:'Cheirosinho!'},cama:{x:62,y:350,need:'sono',txt:'Que soneca boa.'},sofa:{x:290,y:350,need:'diversao',txt:'Descansando no sofá.'}};
+const SPOTS=[[150,160],[230,250],[120,280],[200,370]], DIRTY_AFTER=8*60e3;
+const FOOD={
+  energetico:{n:'⚡ Energético',fome:10,sono:35,icon:'⚡',txt:'Ligado no 220! Corre mais rápido.'},
+  bolo:{n:'🍰 Bolo de morango',fome:35,diversao:25,love:8,icon:'🍓',txt:'Docinho! O afeto subiu.'},
+  carne:{n:'🥩 Carne',fome:100,icon:'💪',txt:'Forte e de barriga cheia!'},
+  sushi:{n:'🍣 Sushi',fome:60,diversao:35,icon:'✨',txt:'Chique demais!'},
+  miojo:{n:'🍜 Miojo',fome:50,icon:'⭐',txt:'3 minutinhos: XP em dobro!'}};
+const DAY=6*60e3, BUFF=60e3;
+let menu='', chat={}, logSig='';
+const phase=()=>(((Date.now()+H.off)%DAY)+DAY)%DAY/DAY;
+const hour=()=>(6+phase()*24)%24;
+const night=()=>hour()>=19||hour()<6;
+const buff=(p,t)=>p.buff&&p.buff.t===t&&Date.now()<p.buff.until;
+const gain=(p,x)=>{p.xp+=buff(p,'miojo')?x*2:x};
+const clamp=v=>Math.max(0,Math.min(100,v));
+const fresh=(x)=>({x,y:220,xp:0,outfit:0,love:0,loveT:Date.now(),needs:{fome:70,banho:70,sono:70,diversao:70},needsT:Date.now(),act:null,buff:null,sleep:0,seen:0});
+let P={p1:fresh(130),p2:fresh(230)}, H={clean:{},f:{on:false},off:0};
+let me=null, base=null, sala=null, ready=false, tree={}, lastLove=0;
+const NAME={p1:'Luka',p2:'Nico'};
+const pos={p1:{x:130,y:220},p2:{x:230,y:220},f:{x:180,y:220}};
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+me=store('casinha-eu')||null;
+const other=()=>me==='p1'?'p2':'p1';
+const say=t=>$('msg').textContent=t;
+const need=(p,k)=>clamp(p.needs[k]-(Date.now()-p.needsT)/60e3*1.5);
+const loveOf=p=>Math.max(0,p.love-(Date.now()-p.loveT)/60e3);
+const love=()=>clamp(loveOf(P.p1)+loveOf(P.p2));
+
+/* rede: Firebase Realtime Database por REST */
+const api=path=>`${base}/casinha/${sala}/${path}.json`;
+let chain=Promise.resolve(), moved=false, sending=false;
+const patch=(path,data)=>fetch(api(path),{method:'PATCH',body:JSON.stringify(data)}).then(r=>{if(!r.ok)throw 0}).catch(()=>say('Não salvou. Confira a internet e as regras do Firebase.'));
+const write=(path,data)=>{if(base&&ready)chain=chain.then(()=>patch(path,data))};
+const saveMe=()=>{if(me)write(me,P[me])};
+function saveHouse(p){for(const k in p){H[k]=Object.assign({},H[k],p[k]);write(k,p[k])}}
+setInterval(()=>{if(!moved||sending||!me||!ready)return;moved=false;
+  if(H.f.on){const k=me==='p1'?'x':'y';H.f[k]=Math.round(pos.f[k]);if(base){sending=true;patch('f',{[k]:H.f[k]}).finally(()=>sending=false)}}
+  else if(base){sending=true;patch(me,P[me]).finally(()=>sending=false)}
+},200);
+
+const num=(v,d)=>Number.isFinite(v)?v:d;
+function load(k){
+  const d=tree[k];if(!d)return;const b=fresh(P[k].x),n=d.needs||{};
+  P[k]={x:num(d.x,b.x),y:num(d.y,b.y),xp:num(d.xp,0),outfit:num(d.outfit,0),love:num(d.love,0),loveT:num(d.loveT,b.loveT),needsT:num(d.needsT,b.needsT),
+    needs:{fome:num(n.fome,70),banho:num(n.banho,70),sono:num(n.sono,70),diversao:num(n.diversao,70)},act:d.act||null,buff:d.buff||null,sleep:num(d.sleep,0),seen:num(d.seen,0)};
+}
+function setAt(path,data){
+  const keys=path.split('/').filter(Boolean);
+  if(!keys.length){tree=data||{};return}
+  let o=tree;while(keys.length>1){const k=keys.shift();o=o[k]=o[k]||{}}
+  o[keys[0]]=data;
+}
+function apply(){
+  for(const k of ['p1','p2'])if(tree[k]&&!(ready&&k===me)){load(k);if(!ready)pos[k]={x:P[k].x,y:P[k].y}}
+  const was=H.f.on,f=tree.f||{};
+  const off=num((tree.tempo||{}).off,0),skipped=ready&&off!==H.off;
+  H={clean:tree.clean||{},f:{on:!!f.on,x:num(f.x,180),y:num(f.y,220)},off};
+  if(skipped)wake();
+  chat=Object.assign({},tree.chat||{});showChat();
+  if(!was&&H.f.on)pos.f={x:H.f.x,y:H.f.y};
+}
+function connect(){
+  const es=new EventSource(`${base}/casinha/${sala}.json`);
+  const on=merge=>e=>{const m=JSON.parse(e.data);
+    if(merge)for(const k in m.data)setAt(m.path+'/'+k,m.data[k]);else setAt(m.path,m.data);
+    apply();if(!ready){ready=true;say('Casa conectada!')}ui()};
+  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
+  es.onerror=()=>say('Sem conexão com a casa. Confira o endereço e as regras do Firebase.');
+}
+function start(){
+  const q=new URLSearchParams(location.hash.slice(1));
+  base=q.get('db')||store('casinha-db');sala=q.get('sala')||store('casinha-sala');
+  if(base&&!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(base))base=null;
+  if(base&&sala){base=base.replace(/\/$/,'');store('casinha-db',base);store('casinha-sala',sala);$('invite').hidden=false;connect()}
+  else{base=null;$('setup').hidden=false;$('pick').hidden=true}
+}
+$('go').onclick=()=>{
+  const u=$('url').value.trim().replace(/\/$/,'');
+  if(!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u)){say('Esse endereço não parece o do Realtime Database.');return}
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('');
+  location.hash=new URLSearchParams({db:u,sala:code});location.reload();
+};
+$('solo').onclick=()=>{ready=true;$('setup').hidden=true;$('pick').hidden=!!me;say('Modo de teste: nada é salvo nem enviado.')};
+$('invite').onclick=()=>{
+  const link=location.origin+location.pathname+'#'+new URLSearchParams({db:base,sala});
+  navigator.clipboard.writeText(link).then(()=>say('Link copiado! Manda pro seu amor.')).catch(()=>prompt('Copie o link:',link));
+};
+
+function choose(k){me=k;store('casinha-eu',k||'');$('pick').hidden=!!k;if(k&&ready)load(k),pos[k]={x:P[k].x,y:P[k].y};ui()}
+$('pick').onclick=e=>{const p=e.target.dataset.p;if(p)choose(p)};
+$('swap').onclick=()=>choose(null);
+
+/* joystick e setas */
+let vx=0,vy=0;const joy=$('joy'),knob=$('knob');
+function drag(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-60)/40,y=(e.clientY-r.top-60)/40;const d=Math.hypot(x,y);if(d>1){x/=d;y/=d}vx=x;vy=y;knob.style.transform=`translate(${x*34}px,${y*34}px)`}
+function release(){vx=vy=0;knob.style.transform=''}
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);drag(e)};
+joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))drag(e)};
+joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=release;
+const KEYS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+addEventListener('keydown',e=>{const k=KEYS[e.key];if(k&&e.target.tagName!=='INPUT'){e.preventDefault();[vx,vy]=k}});
+addEventListener('keyup',e=>{if(KEYS[e.key])release()});
+const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+function walk(){
+  if(!me||!ready||(!vx&&!vy))return;
+  if(P[me].sleep)P[me].sleep=0;
+  menu='';const sp=buff(P[me],'energetico')?4.8:2.8;
+  if(H.f.on){if(me==='p1')pos.f.x=lim(pos.f.x+vx*sp,20,340);else pos.f.y=lim(pos.f.y+vy*sp,90,390)}
+  else{const p=P[me];p.x=Math.round(lim(p.x+vx*sp,20,340)*10)/10;p.y=Math.round(lim(p.y+vy*sp,90,400)*10)/10;pos[me]={x:p.x,y:p.y}}
+  moved=true;
+}
+/* o que está ao alcance */
+function target(){
+  if(!me||H.f.on)return null;const p=P[me],d=(x,y)=>Math.hypot(p.x-x,p.y-y);
+  const i=SPOTS.findIndex((s,i)=>dirty(i)&&d(s[0],s[1])<32);if(i>=0)return i;
+  return Object.keys(OBJ).find(k=>d(OBJ[k].x,OBJ[k].y+28)<45)??null;
+}
+const dirty=i=>Date.now()-(H.clean[i]||0)>DIRTY_AFTER;
+
+function use(w){
+  const p=P[me];
+  if(typeof w==='number'){if(dirty(w)){saveHouse({clean:{[w]:Date.now()}});gain(p,10);say('Limpinho!');saveMe()}}
+  else{const o=OBJ[w];
+    if(need(p,o.need)>85)say('Ainda não precisa disso.');else{
+    for(const k in p.needs)p.needs[k]=need(p,k);p.needsT=Date.now();p.needs[o.need]=100;
+    gain(p,15);say(o.txt);saveMe()}}
+  ui();
+}
+const messages=()=>Object.keys(chat).sort().filter(k=>chat[k]&&typeof chat[k].t==='string'&&NAME[chat[k].f]);
+function showChat(){
+  const ks=messages(),sg=ks.join();if(sg===logSig)return;logSig=sg;
+  const log=$('log');log.textContent='';
+  for(const k of ks){const d=document.createElement('div'),b=document.createElement('b');b.textContent=NAME[chat[k].f]+': ';d.append(b,chat[k].t);log.append(d)}
+  log.scrollTop=log.scrollHeight;
+}
+$('chat').onsubmit=e=>{
+  e.preventDefault();const t=$('say').value.trim().slice(0,120);
+  if(!t)return;if(!me||!ready){say('Escolha seu personagem primeiro.');return}
+  const key=Date.now()+'-'+me,change={[key]:{f:me,t,at:Date.now()}};
+  const ks=messages();for(const k of ks.slice(0,Math.max(0,ks.length-29)))change[k]=null;
+  Object.assign(chat,change);for(const k in change)if(!change[k])delete chat[k];
+  write('chat',change);$('say').value='';showChat();
+};
+for(const k of ['(๑˃ᴗ˂)ﻭ','(づ｡◕‿‿◕｡)づ','(ღ˘⌣˘ღ)','(´｡• ᵕ •｡`) ♡','(*ﾉωﾉ)','(≧◡≦) ♡','(｡•́︿•̀｡)','(╥﹏╥)','(｀ε´)','ʕ•ᴥ•ʔ','(=^･ω･^=)','(－ω－) zzZ']){
+  const b=document.createElement('button');b.type='button';b.textContent=k;
+  b.onclick=()=>{$('say').value=($('say').value+' '+k).trim().slice(0,120)};$('kao').append(b);
+}
+function bubble(k,x,y){
+  const last=messages().filter(i=>chat[i].f===k).pop();if(!last||Date.now()-chat[last].at>7e3)return;
+  let t=chat[last].t;if(t.length>28)t=t.slice(0,27)+'…';
+  g.font='600 12px Fredoka,sans-serif';const w=g.measureText(t).width+16;x=Math.max(w/2+4,Math.min(356-w/2,x));
+  box(x-w/2,y-92,w,22,'#fff',10);text(t,x,y-77,12);
+}
+function refill(p){for(const k in p.needs)p.needs[k]=need(p,k);p.needsT=Date.now()}
+function eat(id){
+  const f=FOOD[id],p=P[me];
+  if(need(p,'fome')>95){say('Barriga cheia demais!');return}
+  refill(p);for(const k of ['fome','sono','diversao'])if(f[k])p.needs[k]=clamp(p.needs[k]+f[k]);
+  if(f.love){p.love=Math.min(100,loveOf(p)+f.love);p.loveT=Date.now()}
+  p.buff={t:id,until:Date.now()+BUFF};gain(p,15);say(f.txt);menu='';saveMe();ui();
+}
+function sleep(){
+  if(!night()){say('Ainda é dia. Dormir só à noite.');return}
+  const p=P[me],o=P[other()];p.sleep=Date.now();p.seen=Date.now();saveMe();
+  const away=Date.now()-o.seen>45e3, ready2=Date.now()-o.sleep<120e3;
+  if(away||ready2){H.off+=Math.round((1-phase())*DAY)+1000;write('tempo',{off:H.off});wake()}
+  else say('Zzz... esperando o seu amor deitar também.');
+  ui();
+}
+function wake(){
+  const p=me&&P[me];if(!p||!p.sleep)return;
+  refill(p);p.needs.sono=100;p.sleep=0;gain(p,15);say('Bom dia! ☀️');saveMe();ui();
+}
+setInterval(()=>{if(base&&ready&&me){P[me].seen=Date.now();write(me,{seen:P[me].seen})}},15e3);
+const near=()=>Math.hypot(P.p1.x-P.p2.x,P.p1.y-P.p2.y)<50;
+function affection(type,pts){
+  if(Date.now()-lastLove<3000)return;lastLove=Date.now();
+  const p=P[me],full=love()>=95;
+  p.love=Math.min(100,loveOf(p)+pts);p.loveT=Date.now();p.xp+=3;p.act={type,at:Date.now()};
+  if(full&&type==='abraco'){saveHouse({f:{on:true,x:p.x,y:p.y}});pos.f={x:p.x,y:p.y};say('Ué... vocês viraram um só!')}
+  else say({abraco:'Abraço apertado!',beijo:'Smack!',carinho:'Cafuné gostoso...'}[type]);
+  saveMe();ui();
+}
+
+let sig='',barsHtml='';
+function ui(){
+  const p=me&&P[me];
+  const bars=(p?[['Fome','fome'],['Higiene','banho'],['Energia','sono'],['Diversão','diversao']].map(([n,k])=>[n,need(p,k),'']):[]).concat([['Afeto do casal',love(),'love']]);
+  const h=bars.map(([n,v,c])=>`<div class="bar ${c}"><span>${n} ${Math.round(v)}%</span><i><b style="width:${Number(v)||0}%"></b></i></div>`).join('');if(h!==barsHtml)$('bars').innerHTML=barsHtml=h;
+  const s=JSON.stringify([me,H.f.on,me&&near(),target(),menu,p&&!!p.sleep,p&&p.xp,p&&p.outfit]);if(s===sig)return;sig=s;
+  const acts=$('acts');acts.innerHTML='';
+  const btn=(box,t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;box.append(b);return b};
+  if(p&&H.f.on){btn(acts,'Separar',()=>{saveHouse({f:{on:false}});ui()});say(me==='p1'?'Fundidos! Você controla só os lados.':'Fundidos! Você controla só cima e baixo.')}
+  else if(p){const w=target();
+    if(w==='cama'){
+      btn(acts,'Carinho',()=>affection('carinho',7));btn(acts,'Beijinho de boa noite',()=>affection('beijo',12));
+      btn(acts,p.sleep?'Dormindo...':'Dormir',sleep);
+    }else if(w==='geladeira'){
+      if(menu)for(const id in FOOD)btn(acts,FOOD[id].n,()=>eat(id));
+      else btn(acts,'Escolher comida',()=>{menu='food';ui()});
+    }else if(w!==null)btn(acts,typeof w==='number'?'Limpar':{chuveiro:'Tomar banho',sofa:'Descansar'}[w],()=>use(w));
+    if(near()&&w!=='cama'){btn(acts,'Abraçar',()=>affection('abraco',9));btn(acts,'Beijinho',()=>affection('beijo',12))}}
+  $('xp').textContent=p?`Roupinhas · ${Number(p.xp)||0} XP`:'';
+  const o=$('outfits');o.innerHTML='';
+  if(p)OUT.forEach((f,i)=>{const b=btn(o,p.xp>=f.xp?f.n:`${f.n} (${f.xp} XP)`,()=>{p.outfit=i;saveMe();ui()});b.disabled=p.xp<f.xp;if(p.outfit===i)b.className='on'});
+}
+
+/* desenhos provisórios: trocar pelas artes depois */
+function box(x,y,w,h,c,r=8){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function text(t,x,y,s=12,c='#2b2547'){g.fillStyle=c;g.font=`600 ${s}px Fredoka,sans-serif`;g.textAlign='center';g.fillText(t,x,y)}
+function heart(x,y,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y+7);g.bezierCurveTo(x-13,y-2,x-6,y-12,x,y-4);g.bezierCurveTo(x+6,y-12,x+13,y-2,x,y+7);g.fill()}
+function house(){
+  const n=night();
+  box(0,0,360,420,'#e9c9a0',0);box(0,0,360,70,'#c9bfe8',0);
+  for(let x=8;x<360;x+=24)box(x,0,8,70,'#bfb3e3',0);
+  box(0,66,360,7,'#8a6a55',0);
+  g.strokeStyle='#d3ab7a';for(let y=100;y<420;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(360,y);g.stroke();for(let x=(y%64?30:90);x<360;x+=120){g.beginPath();g.moveTo(x,y-32);g.lineTo(x,y);g.stroke()}}
+  /* janela */
+  box(136,8,88,52,'#fff');box(141,13,78,42,n?'#232a5c':'#9fd3f2',4);
+  if(n){dot(198,27,8,'#fff3b0');dot(202,24,7,'#232a5c');[[152,22],[166,40],[180,20],[210,45]].forEach(a=>dot(a[0],a[1],1.3,'#fff'))}
+  else{dot(198,27,8,'#ffd84d');dot(160,42,7,'#fff');dot(169,39,9,'#fff');dot(178,43,6,'#fff')}
+  box(178,13,4,42,'#fff',0);box(128,6,14,58,'#e5678f',5);box(218,6,14,58,'#4b86d6',5);
+  /* quadrinhos */
+  box(86,14,30,34,'#8a6a55',3);box(89,17,24,28,'#fff',2);heart(101,31,'#e5396b');
+  box(246,16,32,28,'#8a6a55',3);box(249,19,26,22,'#bde3b0',2);dot(257,30,5,'#e5678f');dot(268,30,5,'#4b86d6');
+  /* tapete, mesa e cadeiras */
+  g.fillStyle='#d98ca5';g.beginPath();g.ellipse(180,215,78,46,0,0,7);g.fill();g.strokeStyle='#f6d3de';g.lineWidth=3;g.beginPath();g.ellipse(180,215,62,35,0,0,7);g.stroke();g.lineWidth=1;
+  box(133,196,18,30,'#a9754f',5);box(209,196,18,30,'#a9754f',5);box(152,192,56,34,'#c08a5c',10);
+  dot(167,207,7,'#fff');dot(193,207,7,'#fff');box(177,196,6,14,'#7ec8a0',2);dot(180,193,4,'#ff7aa8');
+  /* geladeira, pia */
+  box(18,58,46,76,'#f4f7fb');box(22,92,38,3,'#9aa6bd',1);box(54,70,3,16,'#9aa6bd',1);dot(30,76,3,'#e5396b');dot(38,104,3,'#f5c542');text('Geladeira',41,148);
+  box(68,86,40,40,'#d9c3a5',5);box(73,90,30,10,'#b8c4d6',4);box(87,80,4,12,'#7c889e',2);
+  /* chuveiro */
+  box(290,62,58,72,'#bfe6ee');for(let y=74;y<130;y+=14)box(290,y,58,1,'#fff',0);box(312,66,14,8,'#64748b',3);for(let k=0;k<3;k++)dot(312+k*7,82+(Date.now()/60+k*9)%34,2,'#4ba3d6');text('Chuveiro',318,148);
+  /* cama e criado-mudo */
+  box(16,312,12,72,'#7a5238',4);box(22,322,82,58,'#8d6cab');box(28,328,28,20,'#fff');box(28,352,28,20,'#fff');box(62,322,42,58,'#e5678f',8);heart(83,350,'#ffd1de');text('Cama',62,395);
+  box(108,322,20,24,'#a9754f',4);box(116,308,4,14,'#64748b',1);box(109,298,18,12,'#ffe08a',5);
+  /* sofá, planta */
+  box(250,314,84,22,'#3f8478',10);box(250,322,84,48,'#4f9d8f',16);box(258,342,68,24,'#6bbfae');box(262,332,18,16,'#f5c542',6);text('Sofá',292,393);
+  box(334,226,18,22,'#c46f4f',4);dot(343,216,11,'#4f9d5f');dot(334,222,8,'#66b574');dot(351,224,7,'#66b574');
+  box(8,226,18,22,'#c46f4f',4);dot(17,218,10,'#66b574');dot(17,208,6,'#ff7aa8');
+  SPOTS.forEach((s,i)=>{if(dirty(i)){dot(s[0],s[1],10,'#8a6b4a');dot(s[0]+10,s[1]+5,6,'#8a6b4a');text('limpar',s[0],s[1]+24,11)}});
+}
+function dark(){
+  if(night()){
+    g.fillStyle='rgba(20,22,70,.42)';g.fillRect(0,73,360,347);
+    const l=g.createRadialGradient(118,305,4,118,305,70);l.addColorStop(0,'rgba(255,220,120,.55)');l.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=l;g.fillRect(48,235,140,140);
+  }
+  const h=hour();box(6,6,66,22,'#fff',11);text((night()?'🌙 ':'☀️ ')+String(Math.floor(h)).padStart(2,'0')+'h',39,22,13);
+}
+function doll(x,y,color,outfit,label,hair='#4a2f25'){
+  g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x,y+3,17,6,0,0,7);g.fill();
+  box(x-10,y-10,8,12,'#3b3460',3);box(x+2,y-10,8,12,'#3b3460',3);
+  box(x-14,y-30,28,24,outfit===2?'#7d6bd1':color);
+  if(outfit===1)for(let i=0;i<3;i++)box(x-14,y-26+i*7,28,3,'#fff',0);
+  if(outfit===2){dot(x-6,y-22,2,'#ffe47a');dot(x+6,y-14,2,'#ffe47a')}
+  dot(x,y-42,15,hair);dot(x,y-39,13,'#f2c29b');
+  dot(x-5,y-40,2,'#2b2547');dot(x+5,y-40,2,'#2b2547');dot(x-8,y-35,2.5,'#ef9aa6');dot(x+8,y-35,2.5,'#ef9aa6');
+  if(outfit===3){dot(x-6,y-55,5,'#e5396b');dot(x+6,y-55,5,'#e5396b');dot(x,y-55,3,'#a81f4a')}
+  if(outfit===4){g.fillStyle='#f5c542';g.beginPath();[[-10,-53],[-10,-66],[-4,-59],[0,-68],[4,-59],[10,-66],[10,-53]].forEach(([a,b])=>g.lineTo(x+a,y+b));g.fill()}
+  text(label,x,y+17,11);
+}
+function step(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<2.5){a.x=b.x;a.y=b.y;return true}a.x+=dx/d*2.5;a.y+=dy/d*2.5;return false}
+function frame(){
+  walk();house();
+  if(H.f.on){
+    for(const k of ['x','y']){const mine=me&&(me==='p1')===(k==='x');if(!mine)pos.f[k]+=(H.f[k]-pos.f[k])*.2}
+    g.save();g.translate(pos.f.x,pos.f.y);g.scale(1.35,1.35);doll(0,0,'#a368c9',P[me||'p1'].outfit,'Luka + Nico','#7a3f6b');g.restore();
+  }else{
+    ['p1','p2'].sort((a,b)=>pos[a].y-pos[b].y).forEach(k=>{
+      if(k!==me)step(pos[k],P[k]);
+      doll(pos[k].x,pos[k].y,k==='p1'?'#e5678f':'#4b86d6',P[k].outfit,NAME[k]+(k===me?' (você)':''));
+      const q=P[k];
+      if(q.buff&&Date.now()<q.buff.until&&FOOD[q.buff.t])text(FOOD[q.buff.t].icon,pos[k].x+22,pos[k].y-52+Math.sin(Date.now()/200)*3,16);
+      if(Date.now()-q.sleep<120e3&&night())text('z Z z',pos[k].x-18,pos[k].y-62,13,'#3b3460');
+      const a=P[k].act;
+      if(a&&Date.now()-a.at<2500){const h=(Date.now()-a.at)/60;text({beijo:'♥ smack ♥',carinho:'♥ cafuné ♥'}[a.type]||'♥ abraço ♥',pos[k].x,pos[k].y-70-h,14,'#c2185b')}
+    });
+  }
+  dark();
+  if(!H.f.on)for(const k of ['p1','p2'])bubble(k,pos[k].x,pos[k].y);ui();requestAnimationFrame(frame);
+}
+$('pick').hidden=!!me;start();ui();frame();
+</script>
+</body>
+</html>

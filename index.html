@@ -34,6 +34,7 @@ input{font:14px system-ui;padding:10px;border-radius:10px;border:2px solid var(-
 #log{background:var(--card);border-radius:12px;padding:8px 10px;height:84px;overflow-y:auto;font-size:14px;overflow-wrap:anywhere}
 #log:empty::before{content:"Nenhuma mensagem ainda";opacity:.6}
 #chat{display:flex;gap:8px}#chat input{flex:1;min-width:0;font-size:16px}
+#kao{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#kao button{flex:none;padding:8px 10px}
 .pick{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 body{margin:0}[hidden]{display:none!important}
 </style>
@@ -48,6 +49,7 @@ body{margin:0}[hidden]{display:none!important}
 <div id="msg" role="status">Ande com o joystick e chegue perto das coisas.</div>
 <div id="log" aria-live="polite"></div>
 <form id="chat"><input id="say" maxlength="120" placeholder="Escreva um recadinho..." autocomplete="off" enterkeyhint="send"><button>Enviar</button></form>
+<div class="row" id="kao" aria-label="Kaomojis"></div>
 <div class="pad"><div id="joy" aria-label="Joystick"><div id="knob"></div></div><div class="row" id="acts"></div></div>
 <div><strong id="xp"></strong><div class="row" id="outfits"></div></div>
 <div class="row"><button id="swap">Trocar de personagem</button><button id="invite" hidden>Copiar link de convite</button></div>
@@ -199,6 +201,10 @@ $('chat').onsubmit=e=>{
   Object.assign(chat,change);for(const k in change)if(!change[k])delete chat[k];
   write('chat',change);$('say').value='';showChat();
 };
+for(const k of ['(๑˃ᴗ˂)ﻭ','(づ｡◕‿‿◕｡)づ','(ღ˘⌣˘ღ)','(´｡• ᵕ •｡`) ♡','(*ﾉωﾉ)','(≧◡≦) ♡','(｡•́︿•̀｡)','(╥﹏╥)','(｀ε´)','ʕ•ᴥ•ʔ','(=^･ω･^=)','(－ω－) zzZ']){
+  const b=document.createElement('button');b.type='button';b.textContent=k;
+  b.onclick=()=>{$('say').value=($('say').value+' '+k).trim().slice(0,120)};$('kao').append(b);
+}
 function bubble(k,x,y){
   const last=messages().filter(i=>chat[i].f===k).pop();if(!last||Date.now()-chat[last].at>7e3)return;
   let t=chat[last].t;if(t.length>28)t=t.slice(0,27)+'…';

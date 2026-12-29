@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa casinha — Luka &amp; Nico</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef0fb;--fg:#2b2547;--card:#fff;--acc:#d9467a;--soft:#dcdff5;--ok:#3f9d78}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1930;--fg:#f0edff;--card:#2a2645;--acc:#ff7aa8;--soft:#423c68;--ok:#6fd0a8}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Fredoka,system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+.hud-pill{background:var(--card);padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600}
+canvas{width:100%;border-radius:14px;touch-action:manipulation;display:block;background:#231e36}
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px}
+.bar span{font-size:11px}.bar i{display:block;height:7px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--ok)}
+.bar.love b{background:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 13px Fredoka,sans-serif;border:0;border-radius:10px;padding:8px 12px;background:var(--card);color:var(--fg);cursor:pointer}
+button.on{background:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+#msg{min-height:18px;font-size:13px}
+.pad{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#joy{width:110px;height:110px;border-radius:50%;background:var(--soft);position:relative;touch-action:none;flex:none}
+#knob{width:46px;height:46px;border-radius:50%;background:var(--acc);position:absolute;left:32px;top:32px;pointer-events:none}
+#acts{justify-content:flex-end;flex:1}
+#log{background:var(--card);border-radius:12px;padding:8px 10px;height:72px;overflow-y:auto;font-size:13px}
+#chat{display:flex;gap:6px}#chat input{flex:1;padding:8px 10px;border-radius:10px;border:2px solid var(--soft);background:var(--bg);color:var(--fg)}
+.pick,.modal{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.modal{border:2px solid var(--acc)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.yt-box{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000}
+.yt-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Nossa casinha</h1>
+    <div class="row">
+      <span class="hud-pill" id="coinsHud">💰 120</span>
+      <button id="btnPhone">📱 Celular</button>
+      <button id="btnWork">💼 Trabalhar</button>
+      <button id="btnMarket">🛒 Mercado</button>
+    </div>
+  </header>
+
+  <div class="pick" id="setup" hidden>
+    <strong>Ligar os dois celulares (Firebase RTDB)</strong>
+    <input id="url" placeholder="https://seu-projeto-default-rtdb.firebaseio.com">
+    <div class="row"><button id="go">Criar casa</button><button id="solo">Testar sozinho</button></div>
+  </div>
+
+  <div class="pick" id="pick">
+    <strong>Quem é você?</strong>
+    <div class="row">
+      <button data-p="p1">Luka</button>
+      <button data-p="p2">Nico</button>
+    </div>
+  </div>
+
+  <div class="bars" id="bars"></div>
+  <canvas id="c" width="380" height="430"></canvas>
+  <div id="msg" role="status">Ande com o joystick e vá até portas, TV, geladeira ou cama.</div>
+
+  <section class="modal" id="phoneModal" hidden>
+    <div class="row">
+      <button class="on" data-tab="outfits">👗 Roupas</button>
+      <button data-tab="gifts">🎁 Figures</button>
+      <button data-tab="shelf">🧸 Estante</button>
+      <button id="closePhone">✕</button>
+    </div>
+    <div id="phoneBody"></div>
+  </section>
+
+  <section class="modal" id="tvModal" hidden>
+    <div class="row" style="justify-content:space-between">
+      <strong>📺 TV da Sala (YouTube)</strong>
+      <button id="closeTv">✕</button>
+    </div>
+    <div class="row">
+      <input id="ytInput" placeholder="Cole link ou ID do YouTube" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--soft);background:var(--bg);color:var(--fg)">
+      <button id="ytPlay">Tocar</button>
+    </div>
+    <div class="yt-box"><iframe id="ytFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
+  </section>
+
+  <section class="modal" id="marketModal" hidden>
+    <div class="row" style="justify-content:space-between">
+      <strong>🛒 Mercado (repor despensa)</strong>
+      <button id="closeMarket">✕</button>
+    </div>
+    <div class="grid2" id="marketList"></div>
+  </section>
+
+  <section class="modal" id="workModal" hidden>
+    <div class="row" style="justify-content:space-between">
+      <strong>💼 Minigame de Trabalho</strong>
+      <button id="closeWork">✕</button>
+    </div>
+    <div id="workArea"></div>
+  </section>
+
+  <div id="log"></div>
+  <form id="chat"><input id="say" maxlength="120" placeholder="Escreva um recadinho..."><button>Enviar</button></form>
+  <div class="pad">
+    <div id="joy"><div id="knob"></div></div>
+    <div class="row" id="acts"></div>
+  </div>
+  <div class="row">
+    <button id="swap">Trocar personagem</button>
+    <button id="invite" hidden>Copiar convite</button>
+  </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
+
+const FOOD = {
+  sushi:      {n:'🍣 Sushi', price:22, fome:45, diversao:20, afeto:5,  txt:'Chique demais!'},
+  energetico: {n:'⚡ Energético', price:14, fome:10, sono:35, buff:'speed', txt:'220V! Anda mais rápido.'},
+  refri:      {n:'🥤 Refri', price:10, fome:12, diversao:15, txt:'Gás refrescante!'},
+  bolo:       {n:'🍰 Bolo de morango', price:20, fome:35, diversao:25, afeto:12, txt:'Docinho e romântico!'},
+  salgadinho: {n:'🥨 Salgadinho', price:12, fome:28, diversao:10, txt:'Crocante!'},
+  pipoca:     {n:'🍿 Pipoca', price:14, fome:25, diversao:22, txt:'Clima de cinema!'},
+  carne:      {n:'🥩 Carne', price:30, fome:85, afeto:4, txt:'Barriga super cheia!'},
+  cha:        {n:'🍵 Chá', price:11, fome:8, sono:18, afeto:6, txt:'Acalma o coração.'}
+};
+
+const FIGURES = [
+  'Sakura Cardcaptor',
+  'Chainsaw Man',
+  'Toradora',
+  'ALNST',
+  'Jack Skellington',
+  'Needy Streamer Overload'
+];
+
+const OUTFITS = [
+  {id:'base', n:'Básica', price:0, xp:0},
+  {id:'pijama', n:'Pijama', price:35, xp:40},
+  {id:'alt', n:'Alt / Visual Kei', price:70, xp:100},
+  {id:'laco', n:'Lacinho', price:110, xp:180}
+];
+
+const ZONES = {
+  1: [
+    {id:'stairsUp', x:125, y:125, r:36, label:'Escada ↑'},
+    {id:'fridge',   x:310, y:350, r:44, label:'Geladeira'},
+    {id:'tv',       x:250, y:150, r:48, label:'TV'},
+    {id:'bath1',    x:55,  y:95,  r:40, label:'Banho'},
+    {id:'pet',      x:210, y:245, r:42, label:'Furão'}
+  ],
+  2: [
+    {id:'stairsDown', x:125, y:125, r:36, label:'Escada ↓'},
+    {id:'bed',        x:300, y:145, r:48, label:'Cama'},
+    {id:'bath2',      x:55,  y:145, r:42, label:'Banho'},
+    {id:'closet',     x:300, y:325, r:46, label:'Guarda-roupa'}
+  ]
+};
+
+function loadImg(src){
+  const img = new Image();
+  img.ok = false;
+  img.onload = ()=>img.ok = true;
+  img.src = src;
+  return img;
+}
+const SPR = {
+  p1: {front: loadImg('assets/sprites/luka_front.png'), back: loadImg('assets/sprites/luka_back.png')},
+  p2: {front: loadImg('assets/sprites/nico_front.png'), back: loadImg('assets/sprites/nico_back.png')},
+  nika:{front: loadImg('assets/sprites/nika_front.png'), back: loadImg('assets/sprites/nika_back.png')},
+  ferret: loadImg('assets/sprites/ferret.png'),
+  floor1: loadImg('assets/house/floor1.png'),
+  floor2: loadImg('assets/house/floor2.png')
+};
+const outfitImgs = {};
+OUTFITS.forEach(o=>{ outfitImgs[o.id] = loadImg(`assets/outfits/${o.id}.png`); });
+
+const NAME = {p1:'Luka', p2:'Nico'};
+const clamp = v => Math.max(0, Math.min(100, v));
+const fresh = x => ({
+  x, y:250, floor:1, dir:'front', flip:false, xp:0, outfit:'base', ownedOutfits:['base'],
+  needs:{fome:75, banho:75, sono:75, diversao:75, afeto:70},
+  needsT:Date.now(), sleep:0, seen:Date.now(), buff:null, act:null
+});
+
+let P = {p1:fresh(170), p2:fresh(220)};
+let H = {
+  coins:120,
+  pantry:{sushi:2, energetico:2, refri:2, bolo:1, salgadinho:2, pipoca:1, carne:1, cha:2},
+  gifts:{p1:[], p2:[]},
+  yt:'',
+  fused:false,
+  pet:{x:195, y:275, floor:1, fome:80, diversao:80}
+};
+let me=null, base=null, sala=null, ready=false, tree={}, chat={}, phoneTab='outfits', lastLove=0;
+const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
+me = store('casinha-eu') || null;
+const other = () => me==='p1'?'p2':'p1';
+const say = t => $('msg').textContent = t;
+
+const api = p => `${base}/casinha/${sala}/${p}.json`;
+let chain = Promise.resolve();
+const patch = (p,d)=>fetch(api(p),{method:'PATCH',body:JSON.stringify(d)}).catch(()=>{});
+const write = (p,d)=>{ if(base&&ready) chain=chain.then(()=>patch(p,d)); };
+const saveMe = ()=>me && write(me, P[me]);
+const saveHouse = p => { Object.assign(H, p); write('house', p); };
+
+function setAt(path,data){
+  const ks=path.split('/').filter(Boolean);
+  if(!ks.length){tree=data||{};return}
+  let o=tree; while(ks.length>1){const k=ks.shift();o=o[k]=o[k]||{}}
+  o[ks[0]]=data;
+}
+function applyTree(){
+  for(const k of ['p1','p2']) if(tree[k] && !(ready && k===me)) P[k] = Object.assign({}, fresh(P[k].x), tree[k]);
+  if(tree.house) H = Object.assign({}, H, tree.house);
+  if(tree.chat) chat = tree.chat;
+  renderLog();
+}
+function connect(){
+  const es = new EventSource(`${base}/casinha/${sala}.json`);
+  const on = merge => e => {
+    const m = JSON.parse(e.data);
+    if(merge) for(const k in m.data) setAt(m.path+'/'+k, m.data[k]); else setAt(m.path, m.data);
+    applyTree();
+    if(!ready){ready=true;say('Casa conectada!')}
+    updateHud();
+  };
+  es.addEventListener('put',on(false)); es.addEventListener('patch',on(true));
+}
+function start(){
+  const q=new URLSearchParams(location.hash.slice(1));
+  base=q.get('db')||store('casinha-db'); sala=q.get('sala')||store('casinha-sala');
+  if(base&&sala){store('casinha-db',base);store('casinha-sala',sala);$('invite').hidden=false;connect()}
+  else{$('setup').hidden=false;$('pick').hidden=true}
+}
+$('go').onclick=()=>{
+  const u=$('url').value.trim().replace(/\/$/,'');
+  if(!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u)) return say('URL do Realtime Database inválida.');
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(36).padStart(2,'0')).join('');
+  location.hash=new URLSearchParams({db:u,sala:code}); location.reload();
+};
+$('solo').onclick=()=>{ready=true;$('setup').hidden=true;$('pick').hidden=!!me;say('Modo solo ativo.');updateHud()};
+$('invite').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>say('Link copiado!'));
+$('pick').onclick=e=>{const p=e.target.dataset.p;if(p){me=p;store('casinha-eu',p);$('pick').hidden=true;updateHud()}};
+$('swap').onclick=()=>{me=null;store('casinha-eu','');$('pick').hidden=false};
+
+function needVal(p,k){
+  const dt=(Date.now()-(p.needsT||Date.now()))/60000;
+  return clamp((p.needs[k]??70) - dt*(k==='afeto'?0.8:1.4));
+}
+function snapshotNeeds(p){
+  for(const k of Object.keys(p.needs)) p.needs[k]=needVal(p,k);
+  p.needsT=Date.now();
+}
+function hasSpeed(p){return p.buff && p.buff.type==='speed' && Date.now()<p.buff.until}
+
+let vx=0,vy=0; const joy=$('joy'), knob=$('knob');
+function drag(e){
+  const r=joy.getBoundingClientRect();
+  let x=(e.clientX-r.left-55)/38, y=(e.clientY-r.top-55)/38;
+  const d=Math.hypot(x,y); if(d>1){x/=d;y/=d}
+  vx=x; vy=y; knob.style.transform=`translate(${x*30}px,${y*30}px)`;
+}
+function rel(){vx=vy=0;knob.style.transform=''}
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);drag(e)};
+joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))drag(e)};
+joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=rel;
+
+const nearZone = () => {
+  if(!me) return null;
+  const p = P[me];
+  return (ZONES[p.floor]||[]).find(z => Math.hypot(p.x-z.x, p.y-z.y) <= z.r) || null;
+};
+const nearPartner = () => Math.hypot(P.p1.x-P.p2.x, P.p1.y-P.p2.y) < 55 && P.p1.floor===P.p2.floor;
+
+function doAffection(type){
+  if(!me || Date.now()-lastLove<1200) return;
+  lastLove=Date.now();
+  const p=P[me]; snapshotNeeds(p);
+  p.needs.afeto = clamp(p.needs.afeto + (type==='beijo'?18:14));
+  p.xp += 5;
+  p.act = {type, at:Date.now()};
+  saveHouse({coins: H.coins + 2});
+  say(type==='beijo' ? 'Beijinho dado! ♥' : 'Abraço apertado! ♥');
+  saveMe(); updateHud();
+}
+
+function toggleFuse(){
+  const next = !H.fused;
+  saveHouse({fused: next});
+  if(next){
+    P.p2.floor = P.p1.floor; P.p2.x = P.p1.x; P.p2.y = P.p1.y;
+    write('p2', P.p2);
+    say('Fusão Nika ativada!');
+  } else {
+    P.p2.x = Math.min(340, P.p1.x + 36);
+    write('p2', P.p2);
+    say('Vocês se separaram.');
+  }
+  updateHud();
+}
+
+function eatFood(id){
+  if(!me) return;
+  const f=FOOD[id];
+  if((H.pantry[id]||0)<=0) return say('Acabou na despensa! Vá ao Mercado.');
+  const p=P[me]; snapshotNeeds(p);
+  H.pantry[id]--;
+  p.needs.fome = clamp(p.needs.fome + f.fome);
+  if(f.diversao) p.needs.diversao = clamp(p.needs.diversao + f.diversao);
+  if(f.sono) p.needs.sono = clamp(p.needs.sono + f.sono);
+  if(f.afeto) p.needs.afeto = clamp(p.needs.afeto + f.afeto);
+  if(f.buff==='speed') p.buff={type:'speed', until:Date.now()+60000};
+  p.xp += 10;
+  say(f.txt);
+  saveHouse({pantry:H.pantry}); saveMe(); updateHud();
+}
+
+function renderPhone(){
+  const body=$('phoneBody'); body.innerHTML='';
+  if(!me) return body.textContent='Escolha um personagem primeiro.';
+  const p=P[me];
+  if(phoneTab==='outfits'){
+    OUTFITS.forEach(o=>{
+      const owned = p.ownedOutfits?.includes(o.id) || o.price===0;
+      const b=document.createElement('button');
+      b.className = p.outfit===o.id ? 'on' : '';
+      b.textContent = owned ? `${o.n} (Equipar)` : `${o.n} (${o.price}💰)`;
+      b.onclick=()=>{
+        if(!owned){
+          if(H.coins<o.price) return say('Moedas insuficientes.');
+          saveHouse({coins:H.coins-o.price});
+          p.ownedOutfits=[...(p.ownedOutfits||['base']),o.id];
+        }
+        p.outfit=o.id; saveMe(); renderPhone(); updateHud();
+      };
+      body.append(b);
+    });
+  } else if(phoneTab==='gifts'){
+    const boxBtn=document.createElement('button');
+    boxBtn.textContent='🎁 Presente Surpresa (25💰)';
+    boxBtn.onclick=()=>{
+      if(H.coins<25) return say('Sem moedas para presente.');
+      const fig=FIGURES[Math.floor(Math.random()*FIGURES.length)];
+      const target=other();
+      H.gifts[target]=[...(H.gifts[target]||[]), fig];
+      saveHouse({coins:H.coins-25, gifts:H.gifts});
+      say(`Você mandou figure de ${fig} para ${NAME[target]}!`);
+      renderPhone(); updateHud();
+    };
+    body.append(boxBtn);
+    const row=document.createElement('div'); row.className='grid2';
+    FIGURES.forEach(fig=>{
+      const b=document.createElement('button');
+      b.textContent=`Enviar ${fig} (35💰)`;
+      b.onclick=()=>{
+        if(H.coins<35) return say('Sem moedas.');
+        const target=other();
+        H.gifts[target]=[...(H.gifts[target]||[]), fig];
+        saveHouse({coins:H.coins-35, gifts:H.gifts});
+        say(`Figure ${fig} enviada!`); updateHud();
+      };
+      row.append(b);
+    });
+    body.append(row);
+  } else {
+    const list = H.gifts[me] || [];
+    body.textContent = list.length ? `Suas figures: ${list.join(', ')}` : 'Nenhuma figure ainda.';
+  }
+}
+$('btnPhone').onclick=()=>{$('phoneModal').hidden=!$('phoneModal').hidden;renderPhone()};
+$('closePhone').onclick=()=>$('phoneModal').hidden=true;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  phoneTab=b.dataset.tab;
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  renderPhone();
+});
+
+function ytId(raw){
+  const m=raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : raw.trim();
+}
+$('closeTv').onclick=()=>$('tvModal').hidden=true;
+$('ytPlay').onclick=()=>{
+  const id=ytId($('ytInput').value);
+  if(!id) return;
+  saveHouse({yt:id});
+  $('ytFrame').src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+};
+
+$('btnMarket').onclick=()=>{
+  const m=$('marketModal'); m.hidden=!m.hidden;
+  const list=$('marketList'); list.innerHTML='';
+  Object.entries(FOOD).forEach(([id,f])=>{
+    const b=document.createElement('button');
+    b.textContent=`${f.n} · ${f.price}💰 (est: ${H.pantry[id]||0})`;
+    b.onclick=()=>{
+      if(H.coins<f.price) return say('Sem moedas!');
+      H.pantry[id]=(H.pantry[id]||0)+1;
+      saveHouse({coins:H.coins-f.price, pantry:H.pantry});
+      $('btnMarket').click(); $('btnMarket').click();
+    };
+    list.append(b);
+  });
+};
+$('closeMarket').onclick=()=>$('marketModal').hidden=true;
+
+let workScore=0;
+$('btnWork').onclick=()=>{
+  $('workModal').hidden=false; workScore=0;
+  const area=$('workArea');
+  area.innerHTML='<p>Clique no alvo 5x rápido para ganhar +25💰!</p><button id="hit">📦 Empacotar (0/5)</button>';
+  $('hit').onclick=()=>{
+    workScore++;
+    $('hit').textContent=`📦 Empacotar (${workScore}/5)`;
+    if(workScore>=5){
+      saveHouse({coins:H.coins+25});
+      if(me){P[me].xp+=15;saveMe()}
+      say('Turno concluído! +25💰');
+      $('workModal').hidden=true; updateHud();
+    }
+  };
+};
+$('closeWork').onclick=()=>$('workModal').hidden=true;
+
+$('chat').onsubmit=e=>{
+  e.preventDefault();
+  const t=$('say').value.trim(); if(!t||!me) return;
+  const k=Date.now()+'-'+me;
+  chat[k]={f:me,t,at:Date.now()};
+  write('chat',{[k]:chat[k]}); $('say').value=''; renderLog();
+};
+function renderLog(){
+  const log=$('log'); log.innerHTML='';
+  Object.keys(chat).sort().slice(-15).forEach(k=>{
+    const m=chat[k]; if(!m) return;
+    const d=document.createElement('div');
+    const b=document.createElement('b'); b.textContent=(NAME[m.f]||m.f)+': ';
+    d.append(b, m.t);
+    log.append(d);
+  });
+}
+
+function updateHud(){
+  $('coinsHud').textContent=`💰 ${H.coins}`;
+  const p=me && P[me];
+  const labels=[['Fome','fome'],['Banho','banho'],['Sono','sono'],['Diversão','diversao'],['Afeto','afeto','love']];
+  $('bars').innerHTML = p ? labels.map(([n,k,c])=>{
+    const v=Math.round(needVal(p,k));
+    return `<div class="bar ${c||''}"><span>${n} ${v}%</span><i><b style="width:${v}%"></b></i></div>`;
+  }).join('') : '';
+
+  const acts=$('acts'); acts.innerHTML='';
+  if(!p) return;
+  const add=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;acts.append(b)};
+
+  if(H.fused){
+    add('Separar fusão', toggleFuse);
+    return;
+  }
+  const z=nearZone();
+  if(z){
+    if(z.id==='stairsUp') add('Subir escada ↑',()=>{p.floor=2;p.y=165;saveMe()});
+    if(z.id==='stairsDown') add('Descer escada ↓',()=>{p.floor=1;p.y=165;saveMe()});
+    if(z.id==='fridge'){
+      Object.entries(FOOD).forEach(([id,f])=>{
+        if((H.pantry[id]||0)>0) add(`${f.n} (${H.pantry[id]})`,()=>eatFood(id));
+      });
+    }
+    if(z.id==='tv') add('Abrir TV YouTube',()=>{
+      $('tvModal').hidden=false;
+      if(H.yt) $('ytFrame').src=`https://www.youtube-nocookie.com/embed/${H.yt}?autoplay=1`;
+    });
+    if(z.id==='bath1'||z.id==='bath2') add('Tomar banho',()=>{snapshotNeeds(p);p.needs.banho=100;p.xp+=8;saveMe();updateHud()});
+    if(z.id==='bed'){
+      add('Carinho na cama',()=>doAffection('carinho'));
+      add('Beijinho boa noite',()=>doAffection('beijo'));
+      add('Dormir',()=>{snapshotNeeds(p);p.needs.sono=100;saveMe();updateHud()});
+    }
+    if(z.id==='closet') add('Trocar roupa',()=>{$('phoneModal').hidden=false;phoneTab='outfits';renderPhone()});
+    if(z.id==='pet') add('Mimar furão',()=>{H.pet.fome=clamp(H.pet.fome+15);H.pet.diversao=clamp(H.pet.diversao+20);saveHouse({pet:H.pet});say('O furão rodopiou feliz!')});
+  }
+  if(nearPartner()){
+    add('Abraçar',()=>doAffection('abraco'));
+    add('Beijinho',()=>doAffection('beijo'));
+    add('Fundir (Nika)', toggleFuse);
+  }
+}
+
+function drawFloor(floor){
+  const img = floor===1 ? SPR.floor1 : SPR.floor2;
+  if(img.ok){ g.drawImage(img,0,0,380,430); }
+  else {
+    g.fillStyle = floor===1 ? '#d9b58f' : '#c6a582';
+    g.fillRect(0,0,380,430);
+    g.strokeStyle='rgba(0,0,0,.18)'; g.strokeRect(16,16,348,398);
+  }
+  g.fillStyle='rgba(255,255,255,.85)'; g.font='600 12px Fredoka,sans-serif';
+  g.fillText(floor===1 ? '1º Andar (Hall/Banho/Sala/Cozinha)' : '2º Andar (Hall/Banho/Quartos)', 14, 22);
+  (ZONES[floor]||[]).forEach(z=>{
+    g.strokeStyle='rgba(217,70,122,.55)'; g.beginPath(); g.arc(z.x,z.y,z.r,0,7); g.stroke();
+    g.fillStyle='#fff'; g.font='600 10px Fredoka,sans-serif'; g.fillText(z.label, z.x-22, z.y+z.r+12);
+  });
+}
+
+function drawChar(key, x, y, dir, flip, outfitId, label, color){
+  const pair = SPR[key];
+  const img = pair && pair[dir];
+  g.save();
+  g.translate(x, y);
+  if(flip) g.scale(-1, 1);
+  if(img && img.ok){
+    g.drawImage(img, -32, -56, 64, 72);
+    const ov = outfitImgs[outfitId];
+    if(ov && ov.ok) g.drawImage(ov, -32, -56, 64, 72);
+  } else {
+    g.fillStyle=color; g.beginPath(); g.arc(0,-22,16,0,7); g.fill();
+    g.fillRect(-12,-8,24,24);
+  }
+  g.restore();
+  g.fillStyle='#fff'; g.font='600 11px Fredoka,sans-serif'; g.fillText(label, x-16, y+26);
+}
+
+let lastSync=0;
+function loop(){
+  if(me && ready && (vx||vy)){
+    const p=P[me];
+    const sp = hasSpeed(p) ? 4.4 : 2.5;
+    p.x = Math.max(24, Math.min(356, p.x + vx*sp));
+    p.y = Math.max(48, Math.min(395, p.y + vy*sp));
+    p.dir = vy < -0.2 ? 'back' : 'front';
+    if(Math.abs(vx) > 0.25) p.flip = vx < 0;
+    if(H.fused){ P[other()].floor=p.floor; P[other()].x=p.x; P[other()].y=p.y; P[other()].dir=p.dir; P[other()].flip=p.flip; }
+    if(Date.now()-lastSync>180){ lastSync=Date.now(); saveMe(); if(H.fused) write(other(),P[other()]); }
+    updateHud();
+  }
+
+  const viewFloor = me ? P[me].floor : 1;
+  drawFloor(viewFloor);
+
+  if(H.pet.floor===viewFloor){
+    if(SPR.ferret.ok) g.drawImage(SPR.ferret, H.pet.x-18, H.pet.y-14, 36, 28);
+    else { g.fillStyle='#b88b5a'; g.fillRect(H.pet.x-14,H.pet.y-8,28,14); }
+  }
+
+  if(H.fused && P.p1.floor===viewFloor){
+    const p1=P.p1;
+    drawChar('nika', p1.x, p1.y, p1.dir, p1.flip, p1.outfit, 'Nika (Fusão)', '#b065d9');
+  } else {
+    ['p1','p2'].forEach(k=>{
+      const p=P[k];
+      if(p.floor===viewFloor){
+        drawChar(k, p.x, p.y, p.dir, p.flip, p.outfit, NAME[k]+(k===me?' ★':''), k==='p1'?'#e5678f':'#4b86d6');
+      }
+    });
+  }
+  requestAnimationFrame(loop);
+}
+$('pick').hidden=!!me; start(); updateHud(); loop();
+</script>
+</body>
+</html>
